@@ -1,5 +1,28 @@
 # CONTINUITY.md — BâtirNet Audit & Production-Readiness
 
+## ⚡ Session 2026-11-20 — Audit complet qualité / fonctionnalités / sécurité — branche `claude/bold-babbage-57d8z8`
+
+**Rapport complet** : `docs/audit-2026-11-20.md`. Aucun code applicatif modifié (audit seulement).
+
+**Validations** : type-check ✅, lint 0 erreur/53 warnings, 63/63 tests ✅, build ✅, E2E 15/15 ✅,
+format:check ❌ (191 fichiers), `npm audit --omit=dev` ❌ 6 vulns (4 high, axios inutilisé),
+`npm run server` ❌ (require en ESM).
+
+**Bugs confirmés** : F1 `/proposal/:id` accepter/refuser = faux succès (update bloqué silencieusement) ;
+F2 `/proposals/review` inaccessible (dans ProtectedProRoute mais réservé client) → propositions de contrat mortes ;
+F3 pas d'annulation de contrat ; F4 signature refusée hors batirnet.com.
+
+**Sécurité** : S1 fuite PII clients via has_business_relationship (projet open + conversation créable avec n'importe qui) ;
+S2 avis non vérifiés illimités ; S3 jalons modifiables après signature ; S4 contrats/propositions avec client_id arbitraire ;
+S5 notifications arbitraires ; S6 2FA contournable côté UI.
+
+**Bloquant** : pas d'accès Supabase — demandé à l'utilisateur pour vérifier les migrations appliquées et tester S1–S5.
+Questions métier posées (propositions de contrat, annulation, taxes, jalons, avis, visibilité des coordonnées).
+
+**Prochaines étapes** : réponses utilisateur → corriger F1/F2 (front) puis migrations S1–S5 → vérifier en prod.
+
+---
+
 ## ⚡ Session 2026-08-09 — Audit sécurité pré-lancement — branche `claude/security-audit-prelaunch-97wh1b`
 
 **Demande** : audit de sécurité complet (checklist pré-lancement) + connexion
