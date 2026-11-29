@@ -1,5 +1,5 @@
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
-import { invoiceTaxLines, NO_TAX_NOTICE } from "@/lib/quebec-tax";
+import { invoiceTaxLines, NO_TAX_NOTICE, taxRegistrationLine } from "@/lib/quebec-tax";
 
 // Invoice data shape (subset of what ProInvoices uses)
 export interface InvoiceData {
@@ -159,6 +159,7 @@ export const InvoicePDF = ({ invoice, contractorName = "Entrepreneur" }: Props) 
           <Text style={styles.brand}>BâtirNet</Text>
           <Text style={styles.brandSub}>Plateforme de construction Québec</Text>
           <Text style={[styles.brandSub, { marginTop: 8 }]}>{contractorName}</Text>
+          {taxRegistrationLine(invoice) ? <Text style={styles.brandSub}>{taxRegistrationLine(invoice)}</Text> : null}
         </View>
         <View>
           <Text style={styles.invoiceTitle}>FACTURE</Text>
@@ -223,7 +224,7 @@ export const InvoicePDF = ({ invoice, contractorName = "Entrepreneur" }: Props) 
           <Text style={styles.totalLabel}>Sous-total</Text>
           <Text style={styles.totalValue}>{fmt(invoice.amount)}</Text>
         </View>
-        {invoiceTaxLines(invoice).map((line) => (
+        {invoiceTaxLines(invoice, { withNumbers: false }).map((line) => (
           <View key={line.label} style={styles.totalRow}>
             <Text style={styles.totalLabel}>{line.label}</Text>
             <Text style={styles.totalValue}>{fmt(line.amount)}</Text>

@@ -4,7 +4,7 @@ import { InvoicePDF, type InvoiceData } from "@/components/InvoicePDF";
 /** Génère le PDF d'une facture et le télécharge (partagé entre l'entrepreneur et le client). */
 export const downloadInvoicePdf = async (invoice: InvoiceData, contractorName?: string | null) => {
   const blob = await pdf(
-    <InvoicePDF invoice={invoice} contractorName={contractorName || invoice.contractor_name || undefined} />,
+    <InvoicePDF invoice={invoice} contractorName={invoice.contractor_name || contractorName || undefined} />,
   ).toBlob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
