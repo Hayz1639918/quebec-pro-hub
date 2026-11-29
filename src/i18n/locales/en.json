@@ -46,7 +46,7 @@
     "badge": "Build with complete confidence",
     "features": {
       "verified": "Distinct badge for approved profiles",
-      "payments": "Secure milestone-based payments",
+      "payments": "Phone-verified requests",
       "contracts": "Smart contracts with e-signature"
     },
     "stats": {
@@ -85,7 +85,7 @@
     "list": {
       "security": {
         "title": "Maximum Security",
-        "description": "RBQ verifications, insurance, permits. Protected payments with milestone system."
+        "description": "Homeowner requests verified by phone and contractor profiles showing the RBQ licence when provided."
       },
       "quality": {
         "title": "Guaranteed Quality",
@@ -120,19 +120,19 @@
   },
   "how_it_works": {
     "title": "How It Works",
-    "subtitle": "In four simple steps, find the perfect contractor and manage your project with peace of mind.",
+    "subtitle": "Four simple steps, from your need to a signed contract.",
     "steps": {
       "find": {
-        "title": "Find the Right Pro",
-        "description": "Search and compare qualified contractors according to your project, budget and location."
+        "title": "Describe your project",
+        "description": "A few details and your phone number, verified by text message. No account to create."
       },
       "sign": {
-        "title": "Sign Online",
-        "description": "Create a smart contract with payment milestones and secure e-signature."
+        "title": "Get up to 3 quotes",
+        "description": "Your request goes to at most 3 contractors in your area, not dozens."
       },
       "pay": {
-        "title": "Secure Payments",
-        "description": "Pay in stages according to project progress. Your funds are protected until validation."
+        "title": "Sign online",
+        "description": "Compare, choose and sign the contract online. You pay the contractor directly."
       },
       "review": {
         "title": "Rate Quality",
@@ -148,24 +148,24 @@
       "button": "Create a Project for Free",
       "benefits": {
         "commitment": "No commitment",
-        "response": "Responses within 24h",
+        "response": "3 contractors maximum",
         "free": "100% free"
       },
       "eyebrow": "For clients"
     },
     "contractor": {
       "title": "Are You a Contractor?",
-      "description": "Join BâtirNet and access thousands of qualified projects. Grow your business with professional tools.",
+      "description": "Free sign-up. Receive verified requests from your area and pay only 3% of the signed contract ($300 maximum).",
       "button": "Become a Partner",
       "benefits": {
-        "trial": "30-day free trial",
-        "payments": "Secure payments"
+        "trial": "Free sign-up",
+        "payments": "3% of signed contract, max $300"
       },
       "eyebrow": "For professionals"
     },
     "eyebrow": "Join BâtirNet",
     "heading": "Start your next project",
-    "subheading": "Join thousands of clients and professionals who trust BâtirNet."
+    "subheading": "Verified requests for contractors, serious quotes for homeowners."
   },
   "auth": {
     "title": "Welcome to BâtirNet",
@@ -979,7 +979,8 @@
     "error_conversation": "Error opening conversation",
     "success_submitted": "Proposal sent successfully!",
     "not_found": "Project Not Found",
-    "not_found_desc": "This project does not exist or has been deleted."
+    "not_found_desc": "This project does not exist or has been deleted.",
+    "anonymous_client": "Homeowner in {{city}}"
   },
   "pro_kpis": {
     "title": "My KPIs",
@@ -1415,9 +1416,9 @@
   },
   "trust_band": {
     "title": "A platform built for trust",
-    "subtitle": "Every contractor is verified, every payment is protected, every contract is structured.",
+    "subtitle": "Phone-verified requests, clear profiles and contracts signed online.",
     "rbq": "Verified RBQ licences",
     "pros": "Qualified contractors",
-    "payments": "Secure milestone payments"
+    "payments": "Phone-verified requests"
   }
 }

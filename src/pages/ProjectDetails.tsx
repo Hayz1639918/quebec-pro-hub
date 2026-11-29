@@ -394,8 +394,11 @@ const ProjectDetails = () => {
 
       setProject(projectData);
 
-      // Récupérer les infos du client
-      const clientResult = projectData.status === 'open'
+      // Récupérer les infos du client. Tant que le projet est ouvert, seul le
+      // propriétaire voit son nom : les autres ne voient que la ville (Loi 25).
+      const { data: { session } } = await supabase.auth.getSession();
+      const viewerIsOwner = session?.user.id === projectData.client_id;
+      const clientResult = projectData.status === 'open' && !viewerIsOwner
         ? await supabase
             .from('public_project_clients')
             .select('id, full_name, company_name')
@@ -1151,7 +1154,9 @@ const ProjectDetails = () => {
                       <User className="h-6 w-6 text-primary" />
                     </div>
                     <div>
-                      <p className="font-medium">{client.full_name}</p>
+                      <p className="font-medium">
+                        {client.full_name || t('project_details.anonymous_client', { city: project.city || project.region || '' })}
+                      </p>
                       {client.company_name && (
                         <p className="text-sm text-muted-foreground">{client.company_name}</p>
                       )}

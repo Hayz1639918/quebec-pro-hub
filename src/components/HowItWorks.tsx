@@ -1,4 +1,4 @@
-import { Search, FileText, CreditCard, CheckCircle2 } from "lucide-react";
+import { Search, FileText, FileSignature, CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const HowItWorks = () => {
@@ -7,7 +7,7 @@ const HowItWorks = () => {
   const steps = [
     { icon: Search,       num: "01", title: t("how_it_works.steps.find.title"),   description: t("how_it_works.steps.find.description") },
     { icon: FileText,     num: "02", title: t("how_it_works.steps.sign.title"),   description: t("how_it_works.steps.sign.description") },
-    { icon: CreditCard,   num: "03", title: t("how_it_works.steps.pay.title"),    description: t("how_it_works.steps.pay.description") },
+    { icon: FileSignature,   num: "03", title: t("how_it_works.steps.pay.title"),    description: t("how_it_works.steps.pay.description") },
     { icon: CheckCircle2, num: "04", title: t("how_it_works.steps.review.title"), description: t("how_it_works.steps.review.description") },
   ];
 

@@ -46,7 +46,7 @@
     "badge": "La construction en toute confiance",
     "features": {
       "verified": "Badge distinctif pour les profils approuvés",
-      "payments": "Paiements sécurisés par jalons",
+      "payments": "Demandes vérifiées par téléphone",
       "contracts": "Contrats intelligents avec e-signature"
     },
     "stats": {
@@ -85,7 +85,7 @@
     "list": {
       "security": {
         "title": "Sécurité maximale",
-        "description": "Vérifications RBQ, assurances, permis. Paiements protégés avec système de jalons."
+        "description": "Demandes de propriétaires vérifiées par téléphone et profils d'entrepreneurs avec licence RBQ affichée quand elle est fournie."
       },
       "quality": {
         "title": "Qualité garantie",
@@ -120,19 +120,19 @@
   },
   "how_it_works": {
     "title": "Comment ça fonctionne",
-    "subtitle": "En quatre étapes simples, trouvez l'entrepreneur parfait et gérez votre projet en toute sérénité.",
+    "subtitle": "Quatre étapes simples, du besoin au contrat signé.",
     "steps": {
       "find": {
-        "title": "Trouvez le bon pro",
-        "description": "Recherchez et comparez les entrepreneurs qualifiés selon votre projet, budget et localisation."
+        "title": "Décrivez votre projet",
+        "description": "Quelques informations et votre numéro de téléphone, vérifié par texto. Aucun compte à créer."
       },
       "sign": {
-        "title": "Signez en ligne",
-        "description": "Créez un contrat intelligent avec jalons de paiement et e-signature sécurisée."
+        "title": "Recevez jusqu'à 3 soumissions",
+        "description": "Votre demande est envoyée à 3 entrepreneurs de votre région au maximum, pas à des dizaines."
       },
       "pay": {
-        "title": "Paiements sécurisés",
-        "description": "Payez par étapes selon l'avancement du projet. Vos fonds sont protégés jusqu'à validation."
+        "title": "Signez en ligne",
+        "description": "Comparez, choisissez et signez le contrat en ligne. Le paiement se fait directement avec l'entrepreneur."
       },
       "review": {
         "title": "Évaluez la qualité",
@@ -148,24 +148,24 @@
       "button": "Créer un projet gratuitement",
       "benefits": {
         "commitment": "Sans engagement",
-        "response": "Réponses sous 24h",
+        "response": "3 entrepreneurs maximum",
         "free": "100% gratuit"
       },
       "eyebrow": "Pour les clients"
     },
     "contractor": {
       "title": "Vous êtes entrepreneur ?",
-      "description": "Rejoignez BâtirNet et accédez à des milliers de projets qualifiés. Développez votre activité avec des outils professionnels.",
+      "description": "Inscription gratuite. Recevez des demandes vérifiées de votre région et payez seulement 3 % du contrat signé (300 $ maximum).",
       "button": "Devenir partenaire",
       "benefits": {
-        "trial": "Essai gratuit 30 jours",
-        "payments": "Paiements sécurisés"
+        "trial": "Inscription gratuite",
+        "payments": "3 % au contrat signé, max 300 $"
       },
       "eyebrow": "Pour les professionnels"
     },
     "eyebrow": "Rejoindre BâtirNet",
     "heading": "Commencez votre prochain projet",
-    "subheading": "Rejoignez des milliers de clients et de professionnels qui font confiance à BâtirNet."
+    "subheading": "Des demandes vérifiées pour les entrepreneurs, des soumissions sérieuses pour les propriétaires."
   },
   "auth": {
     "title": "Bienvenue sur BâtirNet",
@@ -981,7 +981,8 @@
     "error_conversation": "Erreur lors de l'ouverture de la conversation",
     "success_submitted": "Proposition envoyée avec succès !",
     "not_found": "Projet introuvable",
-    "not_found_desc": "Ce projet n'existe pas ou a été supprimé."
+    "not_found_desc": "Ce projet n'existe pas ou a été supprimé.",
+    "anonymous_client": "Propriétaire à {{city}}"
   },
   "pro_kpis": {
     "title": "Mes KPIs",
@@ -1417,9 +1418,9 @@
   },
   "trust_band": {
     "title": "Une plateforme conçue pour la confiance",
-    "subtitle": "Chaque entrepreneur est vérifié, chaque paiement est protégé, chaque contrat est encadré.",
+    "subtitle": "Des demandes vérifiées par téléphone, des profils clairs et des contrats signés en ligne.",
     "rbq": "Licences RBQ vérifiées",
     "pros": "Entrepreneurs qualifiés",
-    "payments": "Paiements sécurisés par jalons"
+    "payments": "Demandes vérifiées par téléphone"
   }
 }
