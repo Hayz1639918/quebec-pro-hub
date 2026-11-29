@@ -138,18 +138,22 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
     navigate(path);
   };
 
+  const isProfessionalUser = profile?.user_type === "professional";
+
   const homeLinks: { label: string; path: string; hasChevron?: boolean }[] = [
-    { label: "Trouver un professionnel", path: "/professionals" },
-    { label: "Publier un projet", path: "/dashboard/new-project" },
-    { label: "Comment ça fonctionne", path: "/#how-it-works" },
-    { label: "Ressources", path: "/#how-it-works", hasChevron: true },
-    { label: "À propos", path: "/#how-it-works" },
+    { label: t("nav_links.find_pro"), path: "/professionals" },
+    { label: t("nav_links.post_request"), path: "/demande" },
+    { label: t("nav_links.how_it_works"), path: "/#how-it-works" },
+    { label: t("nav_links.for_contractors"), path: "/guide/professional" },
+    { label: t("nav_links.about"), path: "/about" },
   ];
 
   const defaultLinks: { label: string; path: string; hasChevron?: boolean }[] = [
-    { label: "Entrepreneurs", path: "/professionals?type=entrepreneur" },
-    { label: "Professionnels", path: "/professionals?type=trade_professional" },
-    { label: "Projets", path: "/projects" },
+    { label: t("nav_links.contractors"), path: "/professionals?type=entrepreneur" },
+    { label: t("nav_links.trades"), path: "/professionals?type=trade_professional" },
+    isProfessionalUser
+      ? { label: t("nav_links.received_requests"), path: "/projects" }
+      : { label: t("nav_links.post_request"), path: "/demande" },
   ];
 
   return (

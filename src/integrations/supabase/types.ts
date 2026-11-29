@@ -3588,6 +3588,54 @@ export type Database = {
           },
         ]
       }
+      platform_commissions: {
+        Row: {
+          amount: number
+          cap: number
+          contract_amount: number
+          contract_id: string
+          created_at: string
+          id: string
+          paid_at: string | null
+          professional_id: string
+          project_id: string | null
+          rate: number
+          signed_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          cap?: number
+          contract_amount: number
+          contract_id: string
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          professional_id: string
+          project_id?: string | null
+          rate?: number
+          signed_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          cap?: number
+          contract_amount?: number
+          contract_id?: string
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          professional_id?: string
+          project_id?: string | null
+          rate?: number
+          signed_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       project_images: {
         Row: {
           caption: string | null
@@ -6299,6 +6347,17 @@ export type Database = {
       }
     }
     Functions: {
+      get_project_client_contact: {
+        Args: { p_project_id: string }
+        Returns: {
+          city: string | null
+          company_name: string | null
+          email: string | null
+          full_name: string | null
+          phone: string | null
+        }[]
+      }
+      current_user_phone_verified: { Args: never; Returns: boolean }
       add_contract_audit_event: {
         Args: {
           p_contract_id: string

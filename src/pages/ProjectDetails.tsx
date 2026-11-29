@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
+import { formatPhoneForDisplay } from '@/data/service-catalog';
 import { getMyProfile } from '@/services/profile-service';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -121,6 +122,7 @@ const ProjectDetails = () => {
   };
   const [project, setProject] = useState<Project | null>(null);
   const [client, setClient] = useState<ClientProfile | null>(null);
+  const [clientContact, setClientContact] = useState<{ email: string | null; phone: string | null } | null>(null);
   const [currentUser, setCurrentUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [showProposalForm, setShowProposalForm] = useState(false);
@@ -394,25 +396,19 @@ const ProjectDetails = () => {
 
       setProject(projectData);
 
-      // Récupérer les infos du client. Tant que le projet est ouvert, seul le
-      // propriétaire voit son nom : les autres ne voient que la ville (Loi 25).
-      const { data: { session } } = await supabase.auth.getSession();
-      const viewerIsOwner = session?.user.id === projectData.client_id;
-      const clientResult = projectData.status === 'open' && !viewerIsOwner
-        ? await supabase
-            .from('public_project_clients')
-            .select('id, full_name, company_name')
-            .eq('project_id', projectData.id)
-            .single()
-        : await supabase
-            .from('profiles')
-            .select('id, full_name, company_name')
-            .eq('id', projectData.client_id)
-            .single();
-      const { data: clientData, error: clientError } = clientResult;
-
-      if (clientError) throw clientError;
-      setClient(clientData);
+      // Coordonnées du client : visibles seulement par le propriétaire, les
+      // entrepreneurs mis en relation et l'administration (Loi 25). Les autres
+      // ne voient que la ville.
+      const { data: contactRows, error: contactError } = await supabase
+        .rpc('get_project_client_contact', { p_project_id: projectData.id });
+      if (contactError) console.warn('Client contact unavailable:', contactError.message);
+      const contact = contactRows?.[0];
+      setClient({
+        id: projectData.client_id,
+        full_name: contact?.full_name ?? '',
+        company_name: contact?.company_name ?? null,
+      });
+      setClientContact(contact ? { email: contact.email, phone: contact.phone } : null);
 
       // Récupérer les pièces jointes du projet
       const { data: imagesData } = await supabase
@@ -1159,6 +1155,12 @@ const ProjectDetails = () => {
                       </p>
                       {client.company_name && (
                         <p className="text-sm text-muted-foreground">{client.company_name}</p>
+                      )}
+                      {!isProjectOwner && clientContact?.phone && (
+                        <a href={`tel:${clientContact.phone}`} className="block text-sm text-primary underline">{formatPhoneForDisplay(clientContact.phone)}</a>
+                      )}
+                      {!isProjectOwner && clientContact?.email && (
+                        <a href={`mailto:${clientContact.email}`} className="block text-sm text-primary underline break-all">{clientContact.email}</a>
                       )}
                     </div>
                   </div>

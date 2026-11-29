@@ -733,7 +733,7 @@ const ProDashboard = () => {
                   <Video className="h-3 w-3 mr-1 hidden sm:inline" />Réunions
                 </TabsTrigger>
                 <TabsTrigger value="abonnement" className="text-xs sm:text-sm">
-                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />Abonnement
+                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />{t("pro_billing.tab")}
                 </TabsTrigger>
               </>
             ) : (
@@ -750,7 +750,7 @@ const ProDashboard = () => {
                   <HardHat className="h-3 w-3 mr-1 hidden sm:inline" />Profil métier
                 </TabsTrigger>
                 <TabsTrigger value="abonnement" className="text-xs sm:text-sm">
-                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />Abonnement
+                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />{t("pro_billing.tab")}
                 </TabsTrigger>
               </>
             )}
@@ -1010,30 +1010,25 @@ const ProDashboard = () => {
             </div>
           </TabsContent>
 
-          {/* Tab: Abonnement (both types) */}
+          {/* Tab: Facturation BâtirNet (both types) */}
           <TabsContent value="abonnement" className="mt-4">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CreditCard className="h-5 w-5 text-primary" />
-                  Mon abonnement
+                  {t("pro_billing.title")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex items-center justify-between p-4 bg-success-light/30 border border-success/30 rounded-lg mb-4">
-                  <div>
-                    <p className="font-semibold flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-success" />
-                      Plan Gratuit — accès complet
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Toutes les fonctionnalités essentielles sont activées pendant la phase de lancement.
-                    </p>
-                  </div>
-                  <Badge variant="default" className="bg-success">Actif</Badge>
+                <div className="p-4 bg-success-light/30 border border-success/30 rounded-lg mb-4">
+                  <p className="font-semibold flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-success" />
+                    {t("pro_billing.summary_title")}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">{t("pro_billing.summary")}</p>
                 </div>
                 <Button variant="outline" className="w-full" onClick={() => navigate('/pro/subscription')}>
-                  Détails de l'abonnement
+                  {t("pro_billing.open")}
                 </Button>
               </CardContent>
             </Card>

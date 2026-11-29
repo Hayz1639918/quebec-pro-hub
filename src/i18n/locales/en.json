@@ -1485,5 +1485,44 @@
       "code": "Invalid or expired code. Try again.",
       "create": "Your request could not be saved. Try again."
     }
+  },
+  "nav_links": {
+    "find_pro": "Find a professional",
+    "post_request": "Post a request",
+    "how_it_works": "How it works",
+    "for_contractors": "For contractors",
+    "about": "About",
+    "contractors": "Contractors",
+    "trades": "Trades",
+    "received_requests": "Requests received"
+  },
+  "pro_billing": {
+    "tab": "Billing",
+    "title": "BâtirNet billing",
+    "subtitle": "Free sign-up. You only pay when a contract is signed.",
+    "loading": "Loading",
+    "back": "Back to dashboard",
+    "model_title": "How it works",
+    "model": {
+      "free_signup": "Free sign-up and profile, no subscription.",
+      "three_max": "Each request goes to at most 3 contractors, with the homeowner's verified phone number.",
+      "commission": "When both parties sign the contract, BâtirNet charges 3% of the amount before taxes.",
+      "cap": "The commission never exceeds $300 per contract.",
+      "no_win_no_fee": "No signed contract, nothing to pay."
+    },
+    "commissions_title": "My commissions",
+    "total_due": "Amount due: {{amount}}",
+    "empty": "No signed contracts yet.",
+    "line": "{{contract}} contract signed on {{date}}",
+    "view_contract": "View contract",
+    "status": {
+      "due": "Due",
+      "invoiced": "Invoiced",
+      "paid": "Paid",
+      "waived": "Waived"
+    },
+    "summary_title": "Free, 3% of signed contracts ($300 max)",
+    "summary": "No subscription. You only pay for contracts signed through BâtirNet.",
+    "open": "View my billing"
   }
 }
