@@ -19,7 +19,7 @@ const HowItWorks = () => {
         {/* Section header — editorial style */}
         <div className="mb-10 sm:mb-14 max-w-3xl">
           <span className="font-mono text-[11px] text-foreground/30 uppercase tracking-[0.15em] block mb-4">
-            Comment ça marche
+            {t("home.how_eyebrow")}
           </span>
           <h2 className="font-display text-foreground leading-[1.02] mb-4">
             {t("how_it_works.title")}

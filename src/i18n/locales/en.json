@@ -1533,5 +1533,82 @@
     "summary_title": "Free, 3% of signed contracts ($300 max)",
     "summary": "No subscription. You only pay for contracts signed through BâtirNet.",
     "open": "View my billing"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Construction, better organized",
+      "title": "Find the right contractor for your project",
+      "subtitle": "Describe your project in 2 minutes: up to 3 local contractors receive your request and contact you. It's free for you.",
+      "cta_request": "Post a request",
+      "cta_find": "Find a contractor",
+      "badge_verified": "Requests verified by text message",
+      "badge_three": "3 contractors maximum",
+      "everywhere": "Across Quebec",
+      "everywhere_sub": "Search by service and region",
+      "search_what": "What do you want to build?",
+      "search_what_aria": "Project type",
+      "search_what_placeholder": "Choose a project type",
+      "search_where": "Where?",
+      "search_where_aria": "City or region",
+      "search_where_placeholder": "City or region",
+      "search_submit": "Search",
+      "image_alt": "Construction crew on a job site in Quebec"
+    },
+    "inspiration": {
+      "eyebrow": "Inspiration",
+      "title": "Real projects, a simpler request",
+      "subtitle": "A few types of work you can get quotes for on BâtirNet.",
+      "see_pros": "See contractors",
+      "start": "Post a request",
+      "items": {
+        "house": {
+          "title": "Residential construction",
+          "subtitle": "Plan a new home or an addition"
+        },
+        "renovation": {
+          "title": "Interior renovation",
+          "subtitle": "Transform a kitchen, a bathroom or a living space"
+        },
+        "commercial": {
+          "title": "Commercial project",
+          "subtitle": "Find the right trades for a business space"
+        }
+      }
+    },
+    "paths": {
+      "eyebrow": "Two journeys, one place",
+      "title": "BâtirNet supports both sides of the project",
+      "client": {
+        "eyebrow": "For homeowners",
+        "title": "From your need to the right contractor, without losing track",
+        "description": "Describe your project, get up to 3 quotes from local contractors, and keep messages, the contract and invoices in one place.",
+        "alt": "Residential project under construction",
+        "action": "Post a request",
+        "points": [
+          "Free for you",
+          "3 contractors maximum",
+          "Contract and invoices"
+        ]
+      },
+      "pro": {
+        "eyebrow": "For contractors",
+        "title": "Verified requests, no subscription",
+        "description": "Free sign-up. You receive requests from your area, shared with at most 2 other contractors. You pay 3% only when the contract is signed ($300 maximum).",
+        "alt": "Construction professional on a job site",
+        "action": "Create my free profile",
+        "points": [
+          "Free sign-up",
+          "Requests near you",
+          "3% if the contract is signed"
+        ]
+      }
+    },
+    "how_eyebrow": "How it works",
+    "footer_location": "Quebec, Canada",
+    "footer_tagline2": "Connecting you with contractors for your projects"
+  },
+  "resource_page": {
+    "next_step": "Next step",
+    "continue": "Continue right in BâtirNet."
   }
 }

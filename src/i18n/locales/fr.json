@@ -1535,5 +1535,82 @@
     "summary_title": "Gratuit, 3 % au contrat signé (300 $ max)",
     "summary": "Aucun abonnement. Vous payez seulement les contrats signés grâce à BâtirNet.",
     "open": "Voir ma facturation"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "La construction, mieux organisée",
+      "title": "Trouvez le bon professionnel pour votre projet",
+      "subtitle": "Décrivez vos travaux en 2 minutes : jusqu'à 3 entrepreneurs de votre région reçoivent votre demande et vous contactent. C'est gratuit pour vous.",
+      "cta_request": "Déposer une demande",
+      "cta_find": "Trouver un professionnel",
+      "badge_verified": "Demandes vérifiées par SMS",
+      "badge_three": "3 entrepreneurs maximum",
+      "everywhere": "Partout au Québec",
+      "everywhere_sub": "Recherchez par service et région",
+      "search_what": "Que voulez-vous réaliser ?",
+      "search_what_aria": "Type de projet",
+      "search_what_placeholder": "Choisir un type de projet",
+      "search_where": "Où ?",
+      "search_where_aria": "Ville ou région",
+      "search_where_placeholder": "Ville ou région",
+      "search_submit": "Rechercher",
+      "image_alt": "Équipe de construction sur un chantier au Québec"
+    },
+    "inspiration": {
+      "eyebrow": "Inspiration",
+      "title": "Des projets concrets, une demande plus simple",
+      "subtitle": "Quelques types de travaux pour lesquels vous pouvez recevoir des soumissions sur BâtirNet.",
+      "see_pros": "Voir les entrepreneurs",
+      "start": "Déposer une demande",
+      "items": {
+        "house": {
+          "title": "Construction résidentielle",
+          "subtitle": "Planifier une maison ou un agrandissement"
+        },
+        "renovation": {
+          "title": "Rénovation intérieure",
+          "subtitle": "Transformer une cuisine, une salle de bain ou un espace de vie"
+        },
+        "commercial": {
+          "title": "Projet commercial",
+          "subtitle": "Trouver les bons intervenants pour un espace professionnel"
+        }
+      }
+    },
+    "paths": {
+      "eyebrow": "Deux parcours, un même espace",
+      "title": "BâtirNet accompagne les deux côtés du projet",
+      "client": {
+        "eyebrow": "Pour les propriétaires",
+        "title": "Du besoin au bon professionnel, sans perdre le fil",
+        "description": "Décrivez votre projet, recevez jusqu'à 3 soumissions d'entrepreneurs de votre région et gardez les échanges, le contrat et les factures au même endroit.",
+        "alt": "Projet résidentiel en construction",
+        "action": "Déposer une demande",
+        "points": [
+          "Gratuit pour vous",
+          "3 entrepreneurs maximum",
+          "Contrat et factures"
+        ]
+      },
+      "pro": {
+        "eyebrow": "Pour les entrepreneurs",
+        "title": "Des demandes vérifiées, sans abonnement",
+        "description": "Inscription gratuite. Vous recevez des demandes de votre région, partagées avec 2 autres entrepreneurs au plus. Vous payez 3 % seulement si le contrat est signé (300 $ maximum).",
+        "alt": "Professionnel de la construction sur un chantier",
+        "action": "Créer mon profil gratuit",
+        "points": [
+          "Inscription gratuite",
+          "Demandes près de chez vous",
+          "3 % si contrat signé"
+        ]
+      }
+    },
+    "how_eyebrow": "Comment ça marche",
+    "footer_location": "Québec, Canada",
+    "footer_tagline2": "Plateforme de mise en relation pour vos projets"
+  },
+  "resource_page": {
+    "next_step": "Prochaine étape",
+    "continue": "Continuez directement dans BâtirNet."
   }
 }

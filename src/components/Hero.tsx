@@ -2,10 +2,13 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, Search, MapPin, ChevronDown, MessageSquareText, FileCheck2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import heroCrane from "@/assets/home-hero-crane.jpg";
+import { useTranslation } from "react-i18next";
 import { HOME_SERVICES, HOME_REGIONS } from "@/data/home-search";
+import { SERVICE_CATEGORIES, catalogLabel } from "@/data/service-catalog";
 
 const Hero = () => {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [service, setService] = useState("");
   const [region, setRegion] = useState("");
 
@@ -23,7 +26,7 @@ const Hero = () => {
       <div className="absolute inset-0 overflow-hidden">
         <img
           src={heroCrane}
-          alt="Équipe de construction sur un chantier au Québec"
+          alt={t("home.hero.image_alt")}
           width={2400}
           height={1600}
           decoding="async"
@@ -40,25 +43,25 @@ const Hero = () => {
             <div className="flex items-center gap-3 mb-5">
               <span className="h-[3px] w-9 rounded-full bg-[#F2994A]" />
               <span className="font-ui text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-primary">
-                La construction, mieux organisée
+                {t("home.hero.eyebrow")}
               </span>
             </div>
 
             <h1 className="font-ui text-[2.35rem] sm:text-[2.8rem] lg:text-[3.45rem] font-bold text-primary leading-[1.08] tracking-tight mb-5">
-              Trouvez le bon professionnel pour votre projet
+              {t("home.hero.title")}
             </h1>
 
             <p className="font-ui text-base sm:text-lg text-primary/78 leading-relaxed max-w-lg mb-8">
-              Publiez votre besoin, découvrez des professionnels au Québec et gardez vos échanges et vos contrats au même endroit.
+              {t("home.hero.subtitle")}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-3.5">
               <button
                 type="button"
-                onClick={() => navigate("/dashboard/new-project")}
+                onClick={() => navigate("/demande")}
                 className="inline-flex items-center justify-center gap-2 font-ui font-semibold text-sm sm:text-[15px] px-6 py-3.5 rounded-full bg-primary text-white hover:bg-primary-hover transition-all duration-300 shadow-[0_10px_28px_-10px_hsl(var(--primary)/0.55)] cursor-pointer group hover:-translate-y-0.5"
               >
-                Publier un projet
+                {t("home.hero.cta_request")}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
               <button
@@ -66,17 +69,17 @@ const Hero = () => {
                 onClick={() => navigate("/professionals")}
                 className="inline-flex items-center justify-center gap-2 font-ui font-semibold text-sm sm:text-[15px] px-6 py-3.5 rounded-full bg-white/95 text-primary border border-primary/12 hover:bg-white transition-all duration-300 shadow-sm cursor-pointer group hover:-translate-y-0.5"
               >
-                Trouver un professionnel
+                {t("home.hero.cta_find")}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
             </div>
 
             <div className="mt-7 flex flex-wrap gap-2.5 text-xs font-medium text-primary/75">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 border border-white px-3 py-2 shadow-sm backdrop-blur-sm">
-                <MessageSquareText className="h-3.5 w-3.5 text-primary" /> Échanges centralisés
+                <MessageSquareText className="h-3.5 w-3.5 text-primary" /> {t("home.hero.badge_verified")}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 border border-white px-3 py-2 shadow-sm backdrop-blur-sm">
-                <FileCheck2 className="h-3.5 w-3.5 text-primary" /> Contrats et suivi
+                <FileCheck2 className="h-3.5 w-3.5 text-primary" /> {t("home.hero.badge_three")}
               </span>
             </div>
           </div>
@@ -88,8 +91,8 @@ const Hero = () => {
                   <MapPin className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="font-ui text-xs font-semibold text-primary">Partout au Québec</p>
-                  <p className="font-ui text-[11px] text-slate-500">Recherchez par service et région</p>
+                  <p className="font-ui text-xs font-semibold text-primary">{t("home.hero.everywhere")}</p>
+                  <p className="font-ui text-[11px] text-slate-500">{t("home.hero.everywhere_sub")}</p>
                 </div>
               </div>
             </div>
@@ -103,16 +106,16 @@ const Hero = () => {
             <label className="flex-1 flex items-center gap-3 px-3 sm:px-4 py-2.5 cursor-pointer min-w-0 relative">
               <Search className="h-5 w-5 text-slate-400 shrink-0 pointer-events-none" />
               <span className="min-w-0 flex-1">
-                <span className="block font-ui text-xs font-semibold text-primary">Que voulez-vous réaliser ?</span>
+                <span className="block font-ui text-xs font-semibold text-primary">{t("home.hero.search_what")}</span>
                 <span className="relative flex items-center">
                   <select
                     value={service}
                     onChange={(e) => setService(e.target.value)}
-                    aria-label="Type de projet"
+                    aria-label={t("home.hero.search_what_aria")}
                     className="w-full appearance-none bg-transparent border-0 p-0 pr-6 font-ui text-sm text-slate-700 focus:outline-none focus:ring-0 cursor-pointer"
                   >
-                    <option value="">Choisir un type de projet</option>
-                    {HOME_SERVICES.map((opt) => <option key={opt.slug} value={opt.slug}>{opt.label}</option>)}
+                    <option value="">{t("home.hero.search_what_placeholder")}</option>
+                    {HOME_SERVICES.map((opt) => <option key={opt.slug} value={opt.slug}>{catalogLabel(SERVICE_CATEGORIES, opt.label, i18n.language)}</option>)}
                   </select>
                   <ChevronDown className="h-4 w-4 text-slate-300 shrink-0 absolute right-0 pointer-events-none" />
                 </span>
@@ -124,15 +127,15 @@ const Hero = () => {
             <label className="sm:w-[210px] lg:w-[240px] flex items-center gap-3 px-3 sm:px-4 py-2.5 cursor-pointer min-w-0 border-t sm:border-t-0 border-slate-100 relative">
               <MapPin className="h-5 w-5 text-slate-400 shrink-0 pointer-events-none" />
               <span className="min-w-0 flex-1">
-                <span className="block font-ui text-xs font-semibold text-primary">Où ?</span>
+                <span className="block font-ui text-xs font-semibold text-primary">{t("home.hero.search_where")}</span>
                 <span className="relative flex items-center">
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    aria-label="Ville ou région"
+                    aria-label={t("home.hero.search_where_aria")}
                     className="w-full appearance-none bg-transparent border-0 p-0 pr-6 font-ui text-sm text-slate-700 focus:outline-none focus:ring-0 cursor-pointer"
                   >
-                    <option value="">Ville ou région</option>
+                    <option value="">{t("home.hero.search_where_placeholder")}</option>
                     {HOME_REGIONS.map((opt) => <option key={opt.slug} value={opt.slug}>{opt.label}</option>)}
                   </select>
                   <ChevronDown className="h-4 w-4 text-slate-300 shrink-0 absolute right-0 pointer-events-none" />
@@ -144,7 +147,7 @@ const Hero = () => {
               type="submit"
               className="inline-flex items-center justify-center gap-2 font-ui font-semibold text-sm px-5 py-3 rounded-xl sm:rounded-full bg-primary text-white hover:bg-primary-hover transition-all duration-300 cursor-pointer shrink-0 sm:ml-1 hover:-translate-y-0.5"
             >
-              Rechercher
+              {t("home.hero.search_submit")}
               <Search className="h-4 w-4" />
             </button>
           </div>
