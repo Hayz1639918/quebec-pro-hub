@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBilingual } from "@/i18n/useBilingual";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -41,7 +42,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import { fr, enUS } from "date-fns/locale";
 
 interface UserProfile {
   id: string;
@@ -145,7 +146,8 @@ interface PendingContract {
 
 
 const Dashboard = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tr = useBilingual();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { toast } = useToast();
@@ -218,8 +220,8 @@ const Dashboard = () => {
       if (profileData.user_type !== 'client') {
         toast({
           variant: "destructive",
-          title: "Accès refusé",
-          description: "Cette page est réservée aux clients",
+          title: tr("Accès refusé", "Access denied"),
+          description: tr("Cette page est réservée aux clients", "This page is for homeowners only"),
         });
         navigate("/");
         return;
@@ -383,7 +385,7 @@ const Dashboard = () => {
       await fetchProposals(projectIds);
 
       // Count proposals still awaiting the client's decision (matches the
-      // "à examiner" label and the Offres tab, which both show pending only)
+      // tr("à examiner", "to review") label and the Offres tab, which both show pending only)
       const { count: proposalsCount } = await supabase
         .from('proposals')
         .select('id', { count: 'exact', head: true })
@@ -491,7 +493,7 @@ const Dashboard = () => {
         toast({
           variant: "destructive",
           title: "Erreur",
-          description: "Erreur lors du chargement des favoris",
+          description: tr("Erreur lors du chargement des favoris", "Error while loading favourites"),
         });
       }
     } finally {
@@ -821,8 +823,8 @@ const Dashboard = () => {
       if (error) throw error;
 
       toast({
-        title: "Favori retiré",
-        description: "Le professionnel a été retiré de votre shortlist",
+        title: tr("Favori retiré", "Favourite removed"),
+        description: tr("Le professionnel a été retiré de votre shortlist", "The contractor was removed from your shortlist"),
       });
 
       // Refresh favorites and stats
@@ -835,7 +837,7 @@ const Dashboard = () => {
       toast({
         variant: "destructive",
         title: "Erreur",
-        description: "Erreur lors de la suppression du favori",
+        description: tr("Erreur lors de la suppression du favori", "Error while removing the favourite"),
       });
     }
   };
@@ -851,7 +853,7 @@ const Dashboard = () => {
       toast({
         variant: "destructive",
         title: "Erreur",
-        description: "Erreur lors de la préparation de la comparaison",
+        description: tr("Erreur lors de la préparation de la comparaison", "Error while preparing the comparison"),
       });
     }
   };
@@ -866,7 +868,7 @@ const Dashboard = () => {
         activityList.push({
           id: `project_created_${project.id}`,
           type: 'project_created',
-          title: 'Projet créé',
+          title: tr("Projet créé", "Project created"),
           description: `Vous avez créé le projet "${project.title}"`,
           timestamp: project.created_at,
           metadata: {
@@ -1056,52 +1058,52 @@ const Dashboard = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4 lg:gap-6 mb-4 sm:mb-6 md:mb-8">
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between p-2.5 sm:p-3 md:p-4 pb-1 sm:pb-2">
-                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">Projets actifs</CardTitle>
+                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">{tr("Projets actifs", "Active projects")}</CardTitle>
                 <TrendingUp className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-primary flex-shrink-0" />
               </CardHeader>
               <CardContent className="p-2.5 sm:p-3 md:p-4 pt-0">
                 <div className="text-lg sm:text-xl md:text-2xl font-bold">{stats.activeProjects}</div>
                 <p className="text-[9px] sm:text-[10px] md:text-xs text-muted-foreground truncate">
-                  sur {stats.totalProjects} total
+                  {tr(`sur ${stats.totalProjects} total`, `of ${stats.totalProjects} total`)}
                 </p>
               </CardContent>
             </Card>
 
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between p-2.5 sm:p-3 md:p-4 pb-1 sm:pb-2">
-                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">Propositions</CardTitle>
+                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">{tr("Propositions", "Quotes")}</CardTitle>
                 <MessageSquare className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-primary flex-shrink-0" />
               </CardHeader>
               <CardContent className="p-2.5 sm:p-3 md:p-4 pt-0">
                 <div className="text-lg sm:text-xl md:text-2xl font-bold">{stats.proposalsReceived}</div>
                 <p className="text-[9px] sm:text-[10px] md:text-xs text-muted-foreground truncate">
-                  à examiner
+                  {tr("à examiner", "to review")}
                 </p>
               </CardContent>
             </Card>
 
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between p-2.5 sm:p-3 md:p-4 pb-1 sm:pb-2">
-                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">Favoris</CardTitle>
+                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">{tr("Favoris", "Favourites")}</CardTitle>
                 <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-primary flex-shrink-0" />
               </CardHeader>
               <CardContent className="p-2.5 sm:p-3 md:p-4 pt-0">
                 <div className="text-lg sm:text-xl md:text-2xl font-bold">{stats.favoritesPros}</div>
                 <p className="text-[9px] sm:text-[10px] md:text-xs text-muted-foreground truncate">
-                  professionnels
+                  {tr("professionnels", "contractors")}
                 </p>
               </CardContent>
             </Card>
 
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-row items-center justify-between p-2.5 sm:p-3 md:p-4 pb-1 sm:pb-2">
-                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">Contrats</CardTitle>
+                <CardTitle className="text-[11px] sm:text-xs md:text-sm font-medium truncate pr-1 sm:pr-2">{tr("Contrats", "Contracts")}</CardTitle>
                 <FileText className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-primary flex-shrink-0" />
               </CardHeader>
               <CardContent className="p-2.5 sm:p-3 md:p-4 pt-0">
                 <div className="text-lg sm:text-xl md:text-2xl font-bold">{contractsError ? "Indisponible" : allContracts.length}</div>
                 <p className="text-[9px] sm:text-[10px] md:text-xs text-muted-foreground truncate">
-                  en cours
+                  {tr("en cours", "in progress")}
                 </p>
               </CardContent>
             </Card>
@@ -1125,31 +1127,31 @@ const Dashboard = () => {
                 <TabsList className="inline-flex w-max min-w-full sm:w-full sm:min-w-0 h-auto p-1 sm:p-1.5 gap-0.5 sm:gap-1">
                   <TabsTrigger value="overview" className="flex-shrink-0 min-w-fit px-2.5 sm:px-3 py-2 sm:py-2.5 gap-1 sm:gap-1.5 touch-target">
                     <LayoutDashboard className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">Accueil</span>
+                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">{tr("Accueil", "Home")}</span>
                   </TabsTrigger>
                   <TabsTrigger value="projects" className="flex-shrink-0 min-w-fit px-2.5 sm:px-3 py-2 sm:py-2.5 gap-1 sm:gap-1.5 touch-target">
                     <Briefcase className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">Projets</span>
+                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">{tr("Projets", "Projects")}</span>
                   </TabsTrigger>
                   <TabsTrigger value="proposals" className="flex-shrink-0 min-w-fit px-2.5 sm:px-3 py-2 sm:py-2.5 gap-1 sm:gap-1.5 touch-target">
                     <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">Offres</span>
+                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">{tr("Offres", "Quotes")}</span>
                   </TabsTrigger>
                   <TabsTrigger value="contracts" className="flex-shrink-0 min-w-fit px-2.5 sm:px-3 py-2 sm:py-2.5 gap-1 sm:gap-1.5 touch-target">
                     <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">Contrats</span>
+                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">{tr("Contrats", "Contracts")}</span>
                   </TabsTrigger>
                   <TabsTrigger value="invoices" className="flex-shrink-0 min-w-fit px-2.5 sm:px-3 py-2 sm:py-2.5 gap-1 sm:gap-1.5 touch-target">
                     <Receipt className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">Factures</span>
+                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">{tr("Factures", "Invoices")}</span>
                   </TabsTrigger>
                   <TabsTrigger value="activity" className="flex-shrink-0 min-w-fit px-2.5 sm:px-3 py-2 sm:py-2.5 gap-1 sm:gap-1.5 touch-target">
                     <Activity className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">Activité</span>
+                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">{tr("Activité", "Activity")}</span>
                   </TabsTrigger>
                   <TabsTrigger value="favorites" className="flex-shrink-0 min-w-fit px-2.5 sm:px-3 py-2 sm:py-2.5 gap-1 sm:gap-1.5 touch-target">
                     <Heart className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">Favoris</span>
+                    <span className="text-[11px] sm:text-xs md:text-sm whitespace-nowrap">{tr("Favoris", "Favourites")}</span>
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -1209,11 +1211,11 @@ const Dashboard = () => {
               </div>
 
               {pendingContractsError && (
-                <LoadError message="Impossible de charger les contrats en attente de signature."
+                <LoadError message={tr("Impossible de charger les contrats en attente de signature.", "Unable to load contracts awaiting signature.")}
                   onRetry={() => fetchPendingContracts(user!.id)} />
               )}
               {activeProjectsError && (
-                <LoadError message="Impossible de charger le suivi des travaux et les rapports de chantier."
+                <LoadError message={tr("Impossible de charger le suivi des travaux et les rapports de chantier.", "Unable to load work progress and site reports.")}
                   onRetry={() => fetchActiveProjectsAndReports(user!.id)} />
               )}
               {/* Pending Contracts - Contracts awaiting signature */}
@@ -1222,11 +1224,11 @@ const Dashboard = () => {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <FileText className="h-5 w-5 text-warning" />
-                      Contrats en attente de signature
+                      {tr("Contrats en attente de signature", "Contracts awaiting signature")}
                       <Badge variant="destructive" className="ml-2">{pendingContracts.length}</Badge>
                     </CardTitle>
                     <CardDescription>
-                      Ces contrats nécessitent votre signature pour démarrer les travaux
+                      {tr("Ces contrats nécessitent votre signature pour démarrer les travaux", "These contracts need your signature before work can start")}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1257,17 +1259,17 @@ const Dashboard = () => {
                               {contract.professional_signed_at && (
                                 <span className="text-xs text-success flex items-center gap-1">
                                   <CheckCircle2 className="h-3 w-3" />
-                                  Signé par l'entrepreneur
+                                  {tr("Signé par l'entrepreneur", "Signed by the contractor")}
                                 </span>
                               )}
                             </div>
                           </div>
                           <div className="mt-3 flex justify-between items-center">
                             <span className="text-xs text-muted-foreground">
-                              Reçu le {format(new Date(contract.created_at), 'dd MMM yyyy', { locale: fr })}
+                              {tr('Reçu le', 'Received')} {format(new Date(contract.created_at), 'dd MMM yyyy', { locale: i18n.language.startsWith('en') ? enUS : fr })}
                             </span>
                             <Button size="sm" className="bg-warning hover:bg-warning/90 text-warning-foreground">
-                              Voir et signer
+                              {tr("Voir et signer", "View and sign")}
                             </Button>
                           </div>
                         </div>
@@ -1285,10 +1287,10 @@ const Dashboard = () => {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <ClipboardList className="h-5 w-5 text-primary" />
-                      Rapports récents
+                      {tr("Rapports récents", "Recent reports")}
                     </CardTitle>
                     <CardDescription>
-                      Dernières mises à jour de vos entrepreneurs
+                      {tr("Dernières mises à jour de vos entrepreneurs", "Latest updates from your contractors")}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1310,7 +1312,7 @@ const Dashboard = () => {
                               <div className="flex items-center gap-2 mb-1">
                                 <h4 className="font-semibold text-sm">{report.title}</h4>
                                 {!report.is_read_by_client && (
-                                  <Badge variant="default" className="text-xs">Nouveau</Badge>
+                                  <Badge variant="default" className="text-xs">{tr("Nouveau", "New")}</Badge>
                                 )}
                               </div>
                               <p className="text-xs text-muted-foreground mb-2">
@@ -1564,14 +1566,14 @@ const Dashboard = () => {
             {/* Contracts Tab */}
             <TabsContent value="contracts">
               {contractsError ? (
-                <LoadError message="Impossible de charger vos contrats." onRetry={() => fetchAllContracts(user!.id)} />
+                <LoadError message={tr("Impossible de charger vos contrats.", "Unable to load your contracts.")} onRetry={() => fetchAllContracts(user!.id)} />
               ) : <ClientContractsTab contracts={allContracts} />}
             </TabsContent>
 
             {/* Invoices Tab */}
             <TabsContent value="invoices">
               {contractsError || milestonesError ? (
-                <LoadError message="Impossible de charger vos factures et transactions."
+                <LoadError message={tr("Impossible de charger vos factures et transactions.", "Unable to load your invoices and transactions.")}
                   onRetry={() => Promise.all([fetchAllContracts(user!.id), fetchMilestoneTransactions(user!.id)])} />
               ) : <ClientInvoicesTab
                 contracts={allContracts}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useBilingual } from "@/i18n/useBilingual";
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
@@ -43,7 +44,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ProfessionalApprovalBadge } from '@/components/ProfessionalApprovalBadge';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { fr, enUS } from 'date-fns/locale';
 import { toast } from 'sonner';
 import ProjectReportsTab, { type ProjectReport } from '@/components/projects/ProjectReportsTab';
 import ProjectFilesTab, { type ProjectImage } from '@/components/projects/ProjectFilesTab';
@@ -110,7 +111,9 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const ProjectDetails = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language.startsWith('en') ? enUS : fr;
+  const tr = useBilingual();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   
@@ -161,16 +164,16 @@ const ProjectDetails = () => {
       );
       if (error) throw error;
       if (action === 'accept') {
-        toast.success('Proposition acceptée', {
-          description: "Le projet passe en cours. L'entrepreneur peut maintenant préparer le contrat.",
+        toast.success(tr("Proposition acceptée", "Quote accepted"), {
+          description: tr("Le projet passe en cours. L'entrepreneur peut maintenant préparer le contrat.", "The project is now in progress. The contractor can now prepare the contract."),
         });
       } else {
-        toast.success('Proposition refusée');
+        toast.success(tr("Proposition refusée", "Quote declined"));
       }
       await Promise.all([fetchProjectDetails(), fetchProjectDocuments()]);
     } catch (err: unknown) {
-      toast.error("Erreur lors de la mise à jour", {
-        description: err instanceof Error ? err.message : 'Erreur inconnue',
+      toast.error(tr("Erreur lors de la mise à jour", "Error while updating"), {
+        description: err instanceof Error ? err.message : tr("Erreur inconnue", "Unknown error"),
       });
     } finally {
       setProcessingProposalId(null);
@@ -204,9 +207,9 @@ const ProjectDetails = () => {
       // Fetch recommendations from same category
       await fetchRecommendations(project.category);
       setShowRecommendations(true);
-      toast.success('Projet marqué comme terminé !');
+      toast.success(tr("Projet marqué comme terminé !", "Project marked as completed!"));
     } catch {
-      toast.error('Erreur lors de la mise à jour');
+      toast.error(tr("Erreur lors de la mise à jour", "Error while updating"));
     } finally {
       setMarkingComplete(false);
     }
@@ -535,7 +538,7 @@ const ProjectDetails = () => {
         <main className="flex-1 flex items-center justify-center pt-24">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-4 text-muted-foreground">Chargement...</p>
+            <p className="mt-4 text-muted-foreground">{tr("Chargement...", "Loading...")}</p>
           </div>
         </main>
         <Footer />
@@ -549,7 +552,7 @@ const ProjectDetails = () => {
         <Navigation />
         <main className="flex-1 flex items-center justify-center pt-24">
           <div className="text-center">
-            <h1 className="text-2xl font-bold mb-2">Projet introuvable</h1>
+            <h1 className="text-2xl font-bold mb-2">{tr("Projet introuvable", "Project not found")}</h1>
             <p className="text-muted-foreground mb-4">{t('project_details.not_found_desc')}</p>
             <Button onClick={() => {
               if (currentUser?.user_type === 'client') {
@@ -589,7 +592,7 @@ const ProjectDetails = () => {
             }}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            {currentUser?.user_type === 'client' ? 'Retour à mes projets' : t('project_details.back_to_projects')}
+            {currentUser?.user_type === 'client' ? tr("Retour à mes projets", "Back to my projects") : t('project_details.back_to_projects')}
           </Button>
 
           <Button
@@ -625,7 +628,7 @@ const ProjectDetails = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <h3 className="font-semibold mb-2">Description</h3>
+                  <h3 className="font-semibold mb-2">{tr("Description", "Description")}</h3>
                   <p className="text-muted-foreground whitespace-pre-wrap">{project.description}</p>
                 </div>
 
@@ -635,7 +638,7 @@ const ProjectDetails = () => {
                   <div className="flex items-center gap-2">
                     <MapPin className="h-5 w-5 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted-foreground">Localisation</p>
+                      <p className="text-sm text-muted-foreground">{tr("Localisation", "Location")}</p>
                       <p className="font-medium">{project.city}, {project.region}</p>
                     </div>
                   </div>
@@ -643,7 +646,7 @@ const ProjectDetails = () => {
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-5 w-5 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted-foreground">Budget</p>
+                      <p className="text-sm text-muted-foreground">{tr("Budget", "Budget")}</p>
                       <p className="font-medium">
                         {project.budget_min && project.budget_max
                           ? `${project.budget_min.toLocaleString()} $ - ${project.budget_max.toLocaleString()} $`
@@ -655,9 +658,9 @@ const ProjectDetails = () => {
                   <div className="flex items-center gap-2">
                     <Calendar className="h-5 w-5 text-muted-foreground" />
                     <div>
-                      <p className="text-sm text-muted-foreground">Publié le</p>
+                      <p className="text-sm text-muted-foreground">{tr("Publié le", "Posted on")}</p>
                       <p className="font-medium">
-                        {format(new Date(project.created_at), 'PPP', { locale: fr })}
+                        {format(new Date(project.created_at), 'PPP', { locale: dateLocale })}
                       </p>
                     </div>
                   </div>
@@ -666,9 +669,9 @@ const ProjectDetails = () => {
                     <div className="flex items-center gap-2">
                       <Clock className="h-5 w-5 text-muted-foreground" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Échéance</p>
+                        <p className="text-sm text-muted-foreground">{tr("Échéance", "Deadline")}</p>
                         <p className="font-medium">
-                          {format(new Date(project.deadline), 'PPP', { locale: fr })}
+                          {format(new Date(project.deadline), 'PPP', { locale: dateLocale })}
                         </p>
                       </div>
                     </div>
@@ -705,11 +708,11 @@ const ProjectDetails = () => {
                           ? project.progress_percentage
                           : derived);
                     const msMeta: Record<string, { label: string; dot: string; text: string }> = {
-                      pending:   { label: 'À venir',    dot: 'bg-gray-300',   text: 'text-muted-foreground' },
-                      requested: { label: 'Demandé',    dot: 'bg-yellow-400', text: 'text-yellow-700' },
-                      approved:  { label: 'Approuvé',   dot: 'bg-green-500',  text: 'text-green-700' },
-                      paid:      { label: 'Payé',       dot: 'bg-green-600',  text: 'text-green-700' },
-                      rejected:  { label: 'À revoir',   dot: 'bg-red-400',    text: 'text-red-700' },
+                      pending:   { label: tr("À venir", "Upcoming"),    dot: 'bg-gray-300',   text: 'text-muted-foreground' },
+                      requested: { label: tr("Demandé", "Requested"),    dot: 'bg-yellow-400', text: 'text-yellow-700' },
+                      approved:  { label: tr("Approuvé", "Approved"),   dot: 'bg-green-500',  text: 'text-green-700' },
+                      paid:      { label: tr("Payé", "Paid"),       dot: 'bg-green-600',  text: 'text-green-700' },
+                      rejected:  { label: tr("À revoir", "Needs changes"),   dot: 'bg-red-400',    text: 'text-red-700' },
                     };
                     return (
                       <>
@@ -745,7 +748,7 @@ const ProjectDetails = () => {
                                         </div>
                                         <div className="flex items-center gap-3 text-xs text-muted-foreground">
                                           <span>{Number(m.amount).toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}</span>
-                                          {m.due_date && <span>· échéance {format(new Date(m.due_date), 'dd MMM yyyy', { locale: fr })}</span>}
+                                          {m.due_date && <span>· {tr('échéance', 'due')} {format(new Date(m.due_date), 'dd MMM yyyy', { locale: dateLocale })}</span>}
                                         </div>
                                       </div>
                                     </div>
@@ -767,7 +770,7 @@ const ProjectDetails = () => {
                     <div>
                       <h3 className="font-semibold mb-3 flex items-center gap-2">
                         <Paperclip className="h-4 w-4" />
-                        Pièces jointes ({projectImages.length})
+                        {tr('Pièces jointes', 'Attachments')} ({projectImages.length})
                       </h3>
                       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                         {projectImages.map((image) => {
@@ -835,29 +838,29 @@ const ProjectDetails = () => {
                   <Card className="border-green-200 bg-gradient-to-r from-green-50 to-emerald-50">
                     <CardHeader>
                       <CardTitle className="text-green-900">
-                        Soumettre une soumission professionnelle
+                        {tr("Soumettre une soumission professionnelle", "Submit a professional quote")}
                       </CardTitle>
                       <CardDescription>
-                        Remplissez une soumission détaillée conforme aux standards québécois avec export PDF
+                        {tr("Remplissez une soumission détaillée conforme aux standards québécois avec export PDF", "Fill in a detailed quote that follows Quebec standards, with PDF export")}
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="flex flex-col gap-3">
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <span className="text-green-600">✓</span>
-                          <span>Formulaire en 5 sections professionnelles</span>
+                          <span>{tr("Formulaire en 5 sections professionnelles", "5-section professional form")}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <span className="text-green-600">✓</span>
-                          <span>Décomposition budgétaire détaillée</span>
+                          <span>{tr("Décomposition budgétaire détaillée", "Detailed budget breakdown")}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <span className="text-green-600">✓</span>
-                          <span>Calendrier et équipe inclus</span>
+                          <span>{tr("Calendrier et équipe inclus", "Schedule and team included")}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <span className="text-green-600">✓</span>
-                          <span>Export PDF automatique (format québécois)</span>
+                          <span>{tr("Export PDF automatique (format québécois)", "Automatic PDF export (Quebec format)")}</span>
                         </div>
                       </div>
                       <Button 
@@ -866,16 +869,16 @@ const ProjectDetails = () => {
                         size="lg"
                       >
                         <Send className="mr-2 h-5 w-5" />
-                        Créer ma soumission professionnelle
+                        {tr("Créer ma soumission professionnelle", "Create my professional quote")}
                       </Button>
                     </CardContent>
                   </Card>
                 ) : (
                   <Card>
                     <CardHeader>
-                      <CardTitle>Soumission professionnelle</CardTitle>
+                      <CardTitle>{tr("Soumission professionnelle", "Professional quote")}</CardTitle>
                       <CardDescription>
-                        Remplissez tous les détails de votre proposition
+                        {tr("Remplissez tous les détails de votre proposition", "Fill in all the details of your quote")}
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -901,7 +904,7 @@ const ProjectDetails = () => {
             <div className="lg:col-span-2 space-y-4">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 <FolderOpen className="h-5 w-5" />
-                Documents du projet
+                {tr("Documents du projet", "Project documents")}
               </h2>
 
               <Tabs defaultValue="soumissions">
@@ -944,17 +947,17 @@ const ProjectDetails = () => {
                     <Card>
                       <CardContent className="py-12 text-center text-muted-foreground">
                         <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                        <p>Aucune soumission reçue pour l'instant.</p>
-                        <p className="text-sm mt-1">Les professionnels peuvent soumettre leurs offres depuis la page publique du projet.</p>
+                        <p>{tr("Aucune soumission reçue pour l'instant.", "No quotes received yet.")}</p>
+                        <p className="text-sm mt-1">{tr("Jusqu'à 3 entrepreneurs de votre région ont reçu votre demande. Leurs soumissions apparaîtront ici.", 'Up to 3 contractors in your area received your request. Their quotes will appear here.')}</p>
                       </CardContent>
                     </Card>
                   ) : (
                     <div className="space-y-4">
                       {allProposals.map((proposal) => {
                         const statusConfig: Record<string, { label: string; className: string }> = {
-                          pending:  { label: 'En attente', className: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
-                          accepted: { label: 'Acceptée',   className: 'bg-green-100 text-green-800 border-green-300' },
-                          rejected: { label: 'Refusée',    className: 'bg-red-100 text-red-800 border-red-300' },
+                          pending:  { label: tr("En attente", "Pending"), className: 'bg-yellow-100 text-yellow-800 border-yellow-300' },
+                          accepted: { label: tr("Acceptée", "Accepted"),   className: 'bg-green-100 text-green-800 border-green-300' },
+                          rejected: { label: tr("Refusée", "Declined"),    className: 'bg-red-100 text-red-800 border-red-300' },
                         };
                         const cfg = statusConfig[proposal.status] || { label: proposal.status, className: '' };
                         return (
@@ -969,7 +972,7 @@ const ProjectDetails = () => {
                                     {proposal.company_name || proposal.professional_name}
                                   </CardTitle>
                                   <CardDescription>
-                                    Reçue le {format(new Date(proposal.created_at), 'dd MMM yyyy', { locale: fr })}
+                                    {tr('Reçue le', 'Received')} {format(new Date(proposal.created_at), 'dd MMM yyyy', { locale: dateLocale })}
                                   </CardDescription>
                                 </div>
                                 <Badge className={cfg.className}>
@@ -1001,7 +1004,7 @@ const ProjectDetails = () => {
                                   onClick={() => navigate(`/proposal/${proposal.id}`)}
                                 >
                                   <Eye className="h-3.5 w-3.5 mr-1.5" />
-                                  Voir les détails
+                                  {tr("Voir les détails", "View details")}
                                 </Button>
                                 {proposal.status === 'pending' && project.status === 'open' && (
                                   <>
@@ -1012,7 +1015,7 @@ const ProjectDetails = () => {
                                       onClick={() => handleProposalAction(proposal.id, 'accept')}
                                     >
                                       <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
-                                      Accepter
+                                      {tr("Accepter", "Accept")}
                                     </Button>
                                     <Button
                                       size="sm"
@@ -1022,7 +1025,7 @@ const ProjectDetails = () => {
                                       onClick={() => handleProposalAction(proposal.id, 'reject')}
                                     >
                                       <XCircle className="h-3.5 w-3.5 mr-1.5" />
-                                      Refuser
+                                      {tr("Refuser", "Decline")}
                                     </Button>
                                   </>
                                 )}
@@ -1033,14 +1036,14 @@ const ProjectDetails = () => {
                                     onClick={() => navigate(`/proposal/${proposal.id}?showPDF=true`)}
                                   >
                                     <FileDown className="h-3.5 w-3.5 mr-1.5" />
-                                    Télécharger PDF
+                                    {tr("Télécharger PDF", "Download PDF")}
                                   </Button>
                                 )}
                               </div>
                               {proposal.status === 'accepted' && !projectContract && (
                                 <div className="p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800 flex items-start gap-2">
                                   <Clock className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                                  <span><strong>En attente du contrat</strong> — L'entrepreneur doit vous envoyer un contrat à signer.</span>
+                                  <span><strong>{tr("En attente du contrat", "Waiting for the contract")}</strong>{tr(" — L'entrepreneur doit vous envoyer un contrat à signer.", " — The contractor needs to send you a contract to sign.")}</span>
                                 </div>
                               )}
                             </CardContent>
@@ -1057,9 +1060,9 @@ const ProjectDetails = () => {
                     <Card>
                       <CardContent className="py-12 text-center text-muted-foreground">
                         <FileText className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                        <p>Aucun contrat disponible pour ce projet.</p>
+                        <p>{tr("Aucun contrat disponible pour ce projet.", "No contract available for this project yet.")}</p>
                         {acceptedProposal && (
-                          <p className="text-sm mt-1">Une soumission a été acceptée — l'entrepreneur prépare le contrat.</p>
+                          <p className="text-sm mt-1">{tr("Une soumission a été acceptée — l'entrepreneur prépare le contrat.", "A quote was accepted — the contractor is preparing the contract.")}</p>
                         )}
                       </CardContent>
                     </Card>
@@ -1079,10 +1082,10 @@ const ProjectDetails = () => {
                           {projectContract.client_signed_at && projectContract.professional_signed_at ? (
                             <Badge className="bg-green-600 text-white">
                               <CheckCircle2 className="h-3 w-3 mr-1" />
-                              Signé
+                              {tr("Signé", "Signed")}
                             </Badge>
                           ) : !projectContract.client_signed_at ? (
-                            <Badge className="bg-orange-500 text-white">À signer</Badge>
+                            <Badge className="bg-orange-500 text-white">{tr("À signer", "To sign")}</Badge>
                           ) : (
                             <Badge variant="outline" className="text-yellow-600 border-yellow-400">
                               En attente signature entrepreneur
@@ -1092,13 +1095,13 @@ const ProjectDetails = () => {
                       </CardHeader>
                       <CardContent className="space-y-4">
                         <div className="text-sm text-muted-foreground space-y-1">
-                          <p>Montant: <span className="font-medium text-foreground">{projectContract.total_amount.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}</span></p>
-                          <p>Créé le {format(new Date(projectContract.created_at), 'dd MMM yyyy', { locale: fr })}</p>
+                          <p>{tr('Montant :', 'Amount:')} <span className="font-medium text-foreground">{projectContract.total_amount.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}</span></p>
+                          <p>{tr('Créé le', 'Created')} {format(new Date(projectContract.created_at), 'dd MMM yyyy', { locale: dateLocale })}</p>
                           {projectContract.client_signed_at && (
-                            <p>Signé par vous le {format(new Date(projectContract.client_signed_at), 'dd MMM yyyy', { locale: fr })}</p>
+                            <p>{tr('Signé par vous le', 'Signed by you on')} {format(new Date(projectContract.client_signed_at), 'dd MMM yyyy', { locale: dateLocale })}</p>
                           )}
                           {projectContract.professional_signed_at && (
-                            <p>Signé par l'entrepreneur le {format(new Date(projectContract.professional_signed_at), 'dd MMM yyyy', { locale: fr })}</p>
+                            <p>{tr("Signé par l'entrepreneur le", "Signed by the contractor on")} {format(new Date(projectContract.professional_signed_at), 'dd MMM yyyy', { locale: dateLocale })}</p>
                           )}
                         </div>
                         <Button
@@ -1106,7 +1109,7 @@ const ProjectDetails = () => {
                           className={!projectContract.client_signed_at ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'}
                         >
                           <ExternalLink className="h-4 w-4 mr-2" />
-                          {!projectContract.client_signed_at ? 'Voir et signer le contrat' : 'Voir le contrat'}
+                          {!projectContract.client_signed_at ? tr("Voir et signer le contrat", "View and sign the contract") : tr("Voir le contrat", "View the contract")}
                         </Button>
                       </CardContent>
                     </Card>
@@ -1142,7 +1145,7 @@ const ProjectDetails = () => {
             {client && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Client</CardTitle>
+                  <CardTitle className="text-lg">{tr("Client", "Client")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center gap-3">
@@ -1174,7 +1177,7 @@ const ProjectDetails = () => {
                         onClick={handleContactClient}
                       >
                         <MessageSquare className="mr-2 h-4 w-4" />
-                        Contacter le client
+                        {tr("Contacter le client", "Contact the client")}
                       </Button>
                     </>
                   )}
@@ -1186,7 +1189,7 @@ const ProjectDetails = () => {
             {isProjectOwner && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Gérer le projet</CardTitle>
+                  <CardTitle className="text-lg">{tr("Gérer le projet", "Manage the project")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   <Button
@@ -1195,14 +1198,14 @@ const ProjectDetails = () => {
                     onClick={() => navigate('/dashboard?tab=proposals')}
                   >
                     <FileText className="mr-2 h-4 w-4" />
-                    Voir les offres
+                    {tr("Voir les offres", "View quotes")}
                   </Button>
                   <Button
                     variant="outline"
                     className="w-full"
                     onClick={() => navigate(`/edit-project/${project.id}`)}
                   >
-                    Modifier le projet
+                    {tr("Modifier le projet", "Edit project")}
                   </Button>
                   {project.status !== 'completed' && project.status !== 'cancelled' && (
                     <Button
@@ -1212,7 +1215,7 @@ const ProjectDetails = () => {
                       disabled={markingComplete}
                     >
                       <CheckCircle2 className="mr-2 h-4 w-4" />
-                      {markingComplete ? 'Mise à jour...' : 'Marquer comme terminé'}
+                      {markingComplete ? tr("Mise à jour...", "Updating...") : tr("Marquer comme terminé", "Mark as completed")}
                     </Button>
                   )}
                   {project.status === 'completed' && (
@@ -1222,7 +1225,7 @@ const ProjectDetails = () => {
                       onClick={() => fetchRecommendations(project.category).then(() => setShowRecommendations(true))}
                     >
                       <ThumbsUp className="mr-2 h-4 w-4" />
-                      Voir les recommandations
+                      {tr("Voir les recommandations", "See recommendations")}
                     </Button>
                   )}
                 </CardContent>
@@ -1240,10 +1243,10 @@ const ProjectDetails = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ThumbsUp className="h-5 w-5 text-green-600" />
-              Projet terminé — Bravo !
+              {tr("Projet terminé — Bravo !", "Project completed — well done!")}
             </DialogTitle>
             <DialogDescription>
-              Merci d'avoir utilisé BâtirNet. Voici quelques professionnels recommandés pour votre prochain projet dans la même catégorie.
+              {tr("Merci d'avoir utilisé BâtirNet. Voici quelques professionnels recommandés pour votre prochain projet dans la même catégorie.", "Thanks for using BâtirNet. Here are a few recommended contractors for your next project in the same category.")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 py-1">
@@ -1257,7 +1260,7 @@ const ProjectDetails = () => {
                 }}
               >
                 <ThumbsUp className="h-5 w-5 text-green-600" />
-                <span className="text-xs font-medium">Réembaucher</span>
+                <span className="text-xs font-medium">{tr("Réembaucher", "Hire again")}</span>
                 <span className="text-[10px] text-muted-foreground line-clamp-1">
                   {acceptedProposal?.company_name || acceptedProposal?.professional_name || 'cet entrepreneur'}
                 </span>
@@ -1277,14 +1280,14 @@ const ProjectDetails = () => {
                   if (navigator.share) await navigator.share(shareData);
                   else {
                     await navigator.clipboard.writeText(shareUrl);
-                    toast.success('Lien copié — partagez-le avec un ami !');
+                    toast.success(tr("Lien copié — partagez-le avec un ami !", "Link copied — share it with a friend!"));
                   }
                 } catch { /* user cancelled share */ }
               }}
             >
               <User className="h-5 w-5 text-primary" />
-              <span className="text-xs font-medium">Parrainer un ami</span>
-              <span className="text-[10px] text-muted-foreground">Partager BâtirNet</span>
+              <span className="text-xs font-medium">{tr("Parrainer un ami", "Refer a friend")}</span>
+              <span className="text-[10px] text-muted-foreground">{tr("Partager BâtirNet", "Share BâtirNet")}</span>
             </Button>
             <Button
               variant="outline"
@@ -1292,15 +1295,15 @@ const ProjectDetails = () => {
               onClick={() => { setShowRecommendations(false); navigate('/dashboard/new-project'); }}
             >
               <FileText className="h-5 w-5 text-primary" />
-              <span className="text-xs font-medium">Nouveau projet</span>
-              <span className="text-[10px] text-muted-foreground">Publier une demande</span>
+              <span className="text-xs font-medium">{tr("Nouveau projet", "New project")}</span>
+              <span className="text-[10px] text-muted-foreground">{tr("Publier une demande", "Post a request")}</span>
             </Button>
           </div>
           <Separator />
-          <p className="text-xs font-medium text-muted-foreground">Professionnels recommandés</p>
+          <p className="text-xs font-medium text-muted-foreground">{tr("Professionnels recommandés", "Recommended contractors")}</p>
           <div className="space-y-3 py-2">
             {recommendedPros.length === 0 ? (
-              <p className="text-muted-foreground text-sm text-center py-4">Aucune recommandation disponible pour le moment.</p>
+              <p className="text-muted-foreground text-sm text-center py-4">{tr("Aucune recommandation disponible pour le moment.", "No recommendations available right now.")}</p>
             ) : recommendedPros.map((pro) => (
               <div key={pro.id} className="flex items-start justify-between p-3 border rounded-lg hover:bg-muted/30">
                 <div className="flex-1 min-w-0">
@@ -1326,15 +1329,15 @@ const ProjectDetails = () => {
                   )}
                 </div>
                 <Button size="sm" variant="outline" onClick={() => { setShowRecommendations(false); navigate(`/professional/${pro.id}`); }}>
-                  Voir le profil
+                  {tr("Voir le profil", "View profile")}
                 </Button>
               </div>
             ))}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowRecommendations(false)}>Fermer</Button>
+            <Button variant="outline" onClick={() => setShowRecommendations(false)}>{tr("Fermer", "Close")}</Button>
             <Button onClick={() => { setShowRecommendations(false); navigate('/professionals'); }}>
-              Explorer tous les professionnels
+              {tr("Explorer tous les professionnels", "Explore all contractors")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1357,7 +1360,7 @@ const ProjectDetails = () => {
             </Button>
             <img 
               src={previewImage} 
-              alt="Prévisualisation"
+              alt={tr("Prévisualisation", "Preview")}
               className="max-w-full max-h-[85vh] object-contain rounded-lg"
               onClick={(e) => e.stopPropagation()}
             />
@@ -1371,7 +1374,7 @@ const ProjectDetails = () => {
                 }}
               >
                 <ExternalLink className="h-4 w-4 mr-2" />
-                Ouvrir dans un nouvel onglet
+                {tr("Ouvrir dans un nouvel onglet", "Open in a new tab")}
               </Button>
               <Button
                 variant="secondary"
@@ -1385,7 +1388,7 @@ const ProjectDetails = () => {
                 }}
               >
                 <FileDown className="h-4 w-4 mr-2" />
-                Télécharger
+                {tr("Télécharger", "Download")}
               </Button>
             </div>
           </div>
