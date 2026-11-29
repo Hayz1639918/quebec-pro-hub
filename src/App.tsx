@@ -17,7 +17,7 @@ const PendingVerification = lazy(() => import("./pages/PendingVerification"));
 const Professionals = lazy(() => import("./pages/ProfessionalsDirectory"));
 const Projects = lazy(() => import("./pages/Projects"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const NewProject = lazy(() => import("./pages/NewProject"));
+const QuickRequest = lazy(() => import("./pages/QuickRequest"));
 const EditProject = lazy(() => import("./pages/EditProject"));
 const Messages = lazy(() => import("./pages/Messages"));
 const Contracts = lazy(() => import("./pages/Contracts"));
@@ -111,7 +111,8 @@ const App = () => (
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/dashboard/payments" element={<ClientPayments />} />
               <Route path="/dashboard/profile" element={<ClientProfile />} />
-              <Route path="/dashboard/new-project" element={<NewProject />} />
+              <Route path="/dashboard/new-project" element={<QuickRequest />} />
+              <Route path="/demande" element={<QuickRequest />} />
               <Route path="/edit-project/:id" element={<EditProject />} />
               <Route path="/messages" element={<Messages />} />
               <Route path="/contracts" element={<Contracts />} />

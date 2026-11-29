@@ -45,7 +45,7 @@ const CTA = () => {
 
               <button
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 font-ui font-medium text-sm px-8 py-3.5 bg-white text-foreground hover:bg-slate-50 transition-all duration-300 rounded-full group/btn shadow-[0_0_32px_-8px_hsl(var(--primary)/0.4)]"
-                onClick={() => navigate("/auth?mode=signup")}
+                onClick={() => navigate("/dashboard/new-project")}
               >
                 {t("cta.client.button")}
                 <ArrowRight className="h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
