@@ -1,5 +1,35 @@
 # CONTINUITY.md — BâtirNet Audit & Production-Readiness
 
+## ⚡ Session 2026-11-29 — Préparation au lancement — branche `claude/batirnet-launch-ready` (PR #126, brouillon)
+
+1. **Objectif final** : lancer BâtirNet avec le modèle retenu par zak : demande vérifiée par SMS (sans compte), 3 entrepreneurs max par demande, inscription gratuite, 3 % du contrat signé (max 300 $), factures TPS/TVQ, français + anglais (Québec).
+2. **État actuel** : étapes 1 à 4 codées et testées sur une copie de test (projet Supabase séparé `fmroktkugstcsnscohys`, comptes fictifs `*.test@batirnet.test`). Rien n'est appliqué ni déployé en production.
+3. **Analysé** : parcours client (demande → soumission → contrat → signature → jalons → facture), parcours entrepreneur, RLS des profils/projets/propositions, traduction.
+4. **Modifié** :
+   - Étape 1 : identité du client masquée (vue `public_project_clients`), accueil sans fausses promesses.
+   - Étape 2 : `/demande` (QuickRequest), mise en relation `assign_project_professionals` (3 max), `platform_commissions`, page « Facturation BâtirNet » (ex-Premium), synchro du téléphone vers `profiles`.
+   - Étape 3 : `gst_number`/`qst_number` sur le profil, factures avec TPS/TVQ séparées, jalons par défaut à la double signature, factures officielles côté client (`ClientOfficialInvoices`), helpers `src/lib/quebec-tax.ts` et `src/lib/invoice-download.tsx`.
+   - Étape 4 : `src/i18n/useBilingual.ts` (`tr(fr, en)` pour les textes propres à une page), `src/data/resource-pages.ts`, clés `home.*`, `lng:'fr'` forcé retiré (français par défaut, anglais si choisi).
+5. **Décisions** : français par défaut (Charte de la langue française) ; taxes seulement si numéro d'inscription ; contrat et commission sur le montant avant taxes ; contrats/PDF de facture restent en français ; pages légales en français avec avis anglais.
+6. **Contraintes** : aucune migration ni déploiement en production sans l'accord explicite de zak ; aucun vrai compte ni vraie demande ; ne jamais saisir de mot de passe en production.
+7. **Questions ouvertes** : fournisseur SMS (Twilio) à créer par zak ; traduction juridique des pages légales.
+8. **Problèmes rencontrés** : `guard_milestone_approval` cassait toute mise à jour de jalon (corrigé, migration 080000) ; fuite de profil client via `has_business_relationship` (corrigé, 060000) ; contrainte `valid_professional` absente de la prod (écart de schéma, retirée seulement sur la copie de test).
+9. **Fichiers** : migrations `20261129030000` à `20261129080000` ; voir la PR #126 pour la liste complète.
+10. **Commandes** : `npx vitest run` 68/68 ; `npx tsc --noEmit -p tsconfig.app.json` OK ; `npx eslint src` 0 erreur / 53 avertissements existants ; `npm run build` OK.
+11. **Tests** : parcours de bout en bout Playwright sur la copie de test (facture BN-2026-00001 : 800 $ + TPS 40 $ + TVQ 79,80 $ = 919,80 $ ; commission 240 $ sur 8 000 $).
+12. **Responsive** : 375 px et 1366 px sur accueil, répertoire, FAQ, inscription, `/demande`, factures client : aucun débordement horizontal.
+13. **Responsive restant** : pages profondes (constructeur de contrat) non revérifiées à 320 px.
+14. **Parcours analysés** : demande anonyme (erreur SMS claire), demande connectée, mise en relation, soumission, acceptation, contrat, signatures, jalons, factures, facturation pro.
+15. **Fonctionnalités vérifiées** : voir point 11 et le corps de la PR.
+16. **Composants revus** : Hero, FeaturedProjects, HomeValueShowcase, ResourcePage, ProfessionalsDirectory, Auth, ContractViewer, ProjectDetails, Dashboard, ProDashboard, ProInvoices, ProPayments, InvoicePDF.
+17. **Répétitions** : téléchargement PDF de facture centralisé (`invoice-download.tsx`) ; lignes de taxes centralisées (`quebec-tax.ts`) ; contenu des pages d'info centralisé.
+18. **UX** : liens « Voir les projets publiés » (marketplace) remplacés par « Voir les entrepreneurs » / « Déposer une demande » ; textes alignés sur le modèle 3 entrepreneurs / 3 %.
+19. **Accessibilité** : `<html lang>` synchronisé avec la langue ; libellés des champs TPS/TVQ ; bouton de langue bilingue pour lecteurs d'écran.
+20. **Risques** : SMS non configuré (la demande anonyme échoue tant que Twilio n'est pas branché) ; 6 migrations à appliquer en prod dans l'ordre ; données de test publiques en prod à supprimer ; notifications stockées en français.
+21. **Prochaines étapes** : zak configure Twilio ; avec son accord : appliquer les migrations en prod, supprimer les données de test, fusionner la PR ; ensuite traduire le formulaire de soumission détaillée et le constructeur de contrat.
+22. **À ne pas oublier** : `src/pages/NewProject.tsx` n'est plus routé mais n'est pas supprimé (suppression à faire avec accord) ; nettoyer le bucket `_bootstrap` et le schéma `_old` de la base de test.
+
+
 ## ⚡ Session 2026-08-09 — Audit sécurité pré-lancement — branche `claude/security-audit-prelaunch-97wh1b`
 
 **Demande** : audit de sécurité complet (checklist pré-lancement) + connexion
