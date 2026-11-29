@@ -526,7 +526,16 @@
       "validated_on": "Validé le {{date}}",
       "milestone_paid": "Payé",
       "milestone_requested": "Demandé",
-      "milestone_pending": "En attente"
+      "milestone_pending": "En attente",
+      "official_title": "Factures de vos entrepreneurs",
+      "official_description": "Chaque étape de paiement approuvée génère une facture au nom de l'entrepreneur, avec la TPS et la TVQ séparées.",
+      "official_empty": "Aucune facture pour l'instant. Une facture apparaît dès que vous approuvez une étape de paiement.",
+      "official_error": "Impossible de charger vos factures.",
+      "loading": "Chargement",
+      "contractor_fallback": "Entrepreneur",
+      "no_tax": "Sans taxes (entrepreneur non inscrit)",
+      "invoice_paid": "Payée",
+      "invoice_pending": "À payer"
     },
     "proposals_list": {
       "status_pending": "En attente",

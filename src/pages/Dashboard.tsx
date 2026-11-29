@@ -1577,6 +1577,7 @@ const Dashboard = () => {
                 contracts={allContracts}
                 milestones={milestonesTransactions}
                 onDownloadInvoice={handleDownloadInvoice}
+                userId={user!.id}
               />}
             </TabsContent>
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { invoiceTaxLines, NO_TAX_NOTICE } from "@/lib/quebec-tax";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { pdf } from "@react-pdf/renderer";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import LoadError from "@/components/LoadError";
@@ -26,7 +26,8 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { InvoicePDF, type InvoiceData } from "@/components/InvoicePDF";
+import { type InvoiceData } from "@/components/InvoicePDF";
+import { downloadInvoicePdf } from "@/lib/invoice-download";
 
 // US-063 — Factures auto-générées
 
@@ -100,13 +101,7 @@ const ProInvoices = () => {
   const handleDownload = async (inv: Invoice) => {
     setDownloading(inv.id);
     try {
-      const blob = await pdf(<InvoicePDF invoice={inv} contractorName={contractorName} />).toBlob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${inv.invoice_number}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadInvoicePdf(inv, contractorName);
     } catch (e) {
       console.error("PDF generation failed", e);
       toast({ variant: "destructive", title: "Erreur", description: "Impossible de générer le PDF" });
@@ -246,7 +241,7 @@ const ProInvoices = () => {
                     <p className="text-xl font-bold">
                       {Number(inv.total).toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}
                     </p>
-                    <p className="text-xs text-muted-foreground">TPS/TVQ incl.</p>
+                    <p className="text-xs text-muted-foreground">{Number(inv.tax) > 0 ? "Taxes incluses" : "Sans taxes"}</p>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-3 justify-end">
@@ -356,10 +351,15 @@ const ProInvoices = () => {
                     <span className="text-muted-foreground">Sous-total</span>
                     <span>{Number(previewInvoice.amount).toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">TPS/TVQ (15%)</span>
-                    <span>{Number(previewInvoice.tax).toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}</span>
-                  </div>
+                  {invoiceTaxLines(previewInvoice).map((line) => (
+                    <div key={line.label} className="flex justify-between gap-4 text-sm">
+                      <span className="text-muted-foreground">{line.label}</span>
+                      <span>{line.amount.toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}</span>
+                    </div>
+                  ))}
+                  {invoiceTaxLines(previewInvoice).length === 0 && (
+                    <p className="text-xs text-muted-foreground max-w-64">{NO_TAX_NOTICE}</p>
+                  )}
                   <Separator />
                   <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>

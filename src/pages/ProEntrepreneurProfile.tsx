@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Linkedin, Award, Globe, MapPin, Plus, X, CheckCircle2 } from "lucide-react";
+import { Linkedin, Award, Globe, MapPin, Plus, X, CheckCircle2, Receipt } from "lucide-react";
 import type { Json } from "@/integrations/supabase/types";
 
 const LANGUAGES = ["Français", "English", "Español", "Português", "Arabe", "Mandarin", "Italien"];
@@ -69,6 +69,10 @@ const ProEntrepreneurProfile = () => {
   // US-050 — LinkedIn
   const [linkedinUrl, setLinkedinUrl] = useState("");
 
+  // Numéros d'inscription aux taxes : sans numéro, aucune taxe n'est facturée.
+  const [gstNumber, setGstNumber] = useState("");
+  const [qstNumber, setQstNumber] = useState("");
+
   // US-050 — Certifications générales (différent des certifications CCQ/métier de US-109)
   const [certifications, setCertifications] = useState<Certification[]>([]);
   const [newCert, setNewCert] = useState<Certification>({ name: "", issuer: "", year: "" });
@@ -93,13 +97,15 @@ const ProEntrepreneurProfile = () => {
   }, []);
 
   const fetchProfile = async (uid: string) => {
-    const { data, error } = await supabase.from("profiles").select("linkedin_url, certifications, languages, service_zones, user_type").eq("id", uid).single();
+    const { data, error } = await supabase.from("profiles").select("linkedin_url, certifications, languages, service_zones, user_type, gst_number, qst_number").eq("id", uid).single();
     if (error) return console.error(error);
     if (data?.user_type !== "professional") {
       navigate("/");
       return;
     }
     if (data.linkedin_url) setLinkedinUrl(data.linkedin_url);
+    setGstNumber(data.gst_number ?? "");
+    setQstNumber(data.qst_number ?? "");
     setCertifications(normalizeCertifications(data.certifications));
     setSelectedLanguages(normalizeStringList(data.languages));
     setSelectedZones(normalizeStringList(data.service_zones));
@@ -113,6 +119,8 @@ const ProEntrepreneurProfile = () => {
         .from("profiles")
         .update({
           linkedin_url: linkedinUrl || null,
+          gst_number: gstNumber.trim() || null,
+          qst_number: qstNumber.trim() || null,
           certifications: certifications.length > 0 ? certifications as unknown as Json : null,
           languages: selectedLanguages.length > 0 ? selectedLanguages : null,
           service_zones: selectedZones.length > 0 ? selectedZones : null,
@@ -165,6 +173,30 @@ const ProEntrepreneurProfile = () => {
         </div>
 
         <div className="space-y-6">
+
+          {/* Taxes : TPS et TVQ séparées sur les factures */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Receipt className="h-5 w-5 text-primary" />
+                Taxes (TPS et TVQ)
+              </CardTitle>
+              <CardDescription>
+                Inscrivez vos numéros pour que vos factures ajoutent la TPS (5 %) et la TVQ (9,975 %).
+                Laissez vide si vous êtes un petit fournisseur non inscrit : aucune taxe ne sera facturée.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="gst-number">Numéro de TPS</Label>
+                <Input id="gst-number" value={gstNumber} onChange={e => setGstNumber(e.target.value)} placeholder="123456789 RT 0001" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="qst-number">Numéro de TVQ</Label>
+                <Input id="qst-number" value={qstNumber} onChange={e => setQstNumber(e.target.value)} placeholder="1234567890 TQ 0001" />
+              </div>
+            </CardContent>
+          </Card>
 
           {/* US-050 — LinkedIn */}
           <Card>

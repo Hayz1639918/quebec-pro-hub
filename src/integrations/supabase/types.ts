@@ -1893,8 +1893,11 @@ export type Database = {
           client_name: string
           contract_id: string | null
           contractor_id: string
+          contractor_name: string | null
           currency: string
           due_at: string | null
+          gst: number
+          gst_number: string | null
           id: string
           invoice_number: string
           issued_at: string | null
@@ -1906,6 +1909,8 @@ export type Database = {
           payment_method: string | null
           pdf_url: string | null
           project_title: string
+          qst: number
+          qst_number: string | null
           status: string
           tax: number
           total: number
@@ -1917,8 +1922,11 @@ export type Database = {
           client_name: string
           contract_id?: string | null
           contractor_id: string
+          contractor_name?: string | null
           currency?: string
           due_at?: string | null
+          gst?: number
+          gst_number?: string | null
           id?: string
           invoice_number: string
           issued_at?: string | null
@@ -1930,6 +1938,8 @@ export type Database = {
           payment_method?: string | null
           pdf_url?: string | null
           project_title: string
+          qst?: number
+          qst_number?: string | null
           status?: string
           tax?: number
           total: number
@@ -1941,8 +1951,11 @@ export type Database = {
           client_name?: string
           contract_id?: string | null
           contractor_id?: string
+          contractor_name?: string | null
           currency?: string
           due_at?: string | null
+          gst?: number
+          gst_number?: string | null
           id?: string
           invoice_number?: string
           issued_at?: string | null
@@ -1954,6 +1967,8 @@ export type Database = {
           payment_method?: string | null
           pdf_url?: string | null
           project_title?: string
+          qst?: number
+          qst_number?: string | null
           status?: string
           tax?: number
           total?: number
@@ -3268,6 +3283,8 @@ export type Database = {
           email: string
           favorites_count: number | null
           full_name: string
+          gst_number: string | null
+          qst_number: string | null
           hourly_rate_max: number | null
           hourly_rate_min: number | null
           id: string
@@ -3348,6 +3365,8 @@ export type Database = {
           email: string
           favorites_count?: number | null
           full_name: string
+          gst_number?: string | null
+          qst_number?: string | null
           hourly_rate_max?: number | null
           hourly_rate_min?: number | null
           id: string
@@ -3428,6 +3447,8 @@ export type Database = {
           email?: string
           favorites_count?: number | null
           full_name?: string
+          gst_number?: string | null
+          qst_number?: string | null
           hourly_rate_max?: number | null
           hourly_rate_min?: number | null
           id?: string

@@ -526,7 +526,16 @@
       "validated_on": "Validated on {{date}}",
       "milestone_paid": "Paid",
       "milestone_requested": "Requested",
-      "milestone_pending": "Pending"
+      "milestone_pending": "Pending",
+      "official_title": "Invoices from your contractors",
+      "official_description": "Each approved payment milestone creates an invoice in the contractor's name, with GST and QST shown separately.",
+      "official_empty": "No invoices yet. An invoice appears as soon as you approve a payment milestone.",
+      "official_error": "Unable to load your invoices.",
+      "loading": "Loading",
+      "contractor_fallback": "Contractor",
+      "no_tax": "No taxes (contractor not registered)",
+      "invoice_paid": "Paid",
+      "invoice_pending": "Due"
     },
     "proposals_list": {
       "status_pending": "Pending",
