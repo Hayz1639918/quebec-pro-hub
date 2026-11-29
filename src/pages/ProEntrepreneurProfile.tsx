@@ -2,6 +2,7 @@
 // US-049 : Configuration du profil complet (photo, bio, services, zones, langues, disponibilités)
 // US-050 : Lier LinkedIn et ajouter des certifications générales
 
+import { useBilingual } from "@/i18n/useBilingual";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Linkedin, Award, Globe, MapPin, Plus, X, CheckCircle2 } from "lucide-react";
+import { Linkedin, Award, Globe, MapPin, Plus, X, CheckCircle2, Receipt } from "lucide-react";
 import type { Json } from "@/integrations/supabase/types";
 
 const LANGUAGES = ["Français", "English", "Español", "Português", "Arabe", "Mandarin", "Italien"];
@@ -60,6 +61,7 @@ const normalizeCertifications = (value: unknown): Certification[] => {
 };
 
 const ProEntrepreneurProfile = () => {
+  const tr = useBilingual();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [userId, setUserId] = useState<string | null>(null);
@@ -68,6 +70,10 @@ const ProEntrepreneurProfile = () => {
 
   // US-050 — LinkedIn
   const [linkedinUrl, setLinkedinUrl] = useState("");
+
+  // Numéros d'inscription aux taxes : sans numéro, aucune taxe n'est facturée.
+  const [gstNumber, setGstNumber] = useState("");
+  const [qstNumber, setQstNumber] = useState("");
 
   // US-050 — Certifications générales (différent des certifications CCQ/métier de US-109)
   const [certifications, setCertifications] = useState<Certification[]>([]);
@@ -93,13 +99,15 @@ const ProEntrepreneurProfile = () => {
   }, []);
 
   const fetchProfile = async (uid: string) => {
-    const { data, error } = await supabase.from("profiles").select("linkedin_url, certifications, languages, service_zones, user_type").eq("id", uid).single();
+    const { data, error } = await supabase.from("profiles").select("linkedin_url, certifications, languages, service_zones, user_type, gst_number, qst_number").eq("id", uid).single();
     if (error) return console.error(error);
     if (data?.user_type !== "professional") {
       navigate("/");
       return;
     }
     if (data.linkedin_url) setLinkedinUrl(data.linkedin_url);
+    setGstNumber(data.gst_number ?? "");
+    setQstNumber(data.qst_number ?? "");
     setCertifications(normalizeCertifications(data.certifications));
     setSelectedLanguages(normalizeStringList(data.languages));
     setSelectedZones(normalizeStringList(data.service_zones));
@@ -113,16 +121,18 @@ const ProEntrepreneurProfile = () => {
         .from("profiles")
         .update({
           linkedin_url: linkedinUrl || null,
+          gst_number: gstNumber.trim() || null,
+          qst_number: qstNumber.trim() || null,
           certifications: certifications.length > 0 ? certifications as unknown as Json : null,
           languages: selectedLanguages.length > 0 ? selectedLanguages : null,
           service_zones: selectedZones.length > 0 ? selectedZones : null,
         })
         .eq("id", userId);
       if (error) throw error;
-      toast({ title: "Profil entrepreneur enregistré", description: "Vos informations ont été mises à jour." });
+      toast({ title: tr("Profil entrepreneur enregistré", "Contractor profile saved"), description: tr("Vos informations ont été mises à jour.", "Your information has been updated.") });
     } catch (e) {
       console.error(e);
-      toast({ variant: "destructive", title: "Erreur", description: "Impossible de sauvegarder le profil." });
+      toast({ variant: "destructive", title: tr("Erreur", "Error"), description: tr("Impossible de sauvegarder le profil.", "Unable to save the profile.") });
     } finally {
       setSaving(false);
     }
@@ -158,13 +168,36 @@ const ProEntrepreneurProfile = () => {
 
       <main className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12 max-w-3xl">
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Profil entrepreneur</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{tr("Profil entrepreneur", "Contractor profile")}</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            LinkedIn, certifications générales, langues parlées et zones de service couvertes.
+            {tr("LinkedIn, certifications générales, langues parlées et zones de service couvertes.", "LinkedIn, general certifications, spoken languages and service areas.")}
           </p>
         </div>
 
         <div className="space-y-6">
+
+          {/* Taxes : TPS et TVQ séparées sur les factures */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Receipt className="h-5 w-5 text-primary" />
+                {tr("Taxes (TPS et TVQ)", "Taxes (GST and QST)")}
+              </CardTitle>
+              <CardDescription>
+                {tr("Inscrivez vos numéros pour que vos factures ajoutent la TPS (5 %) et la TVQ (9,975 %). Laissez vide si vous êtes un petit fournisseur non inscrit : aucune taxe ne sera facturée.", "Enter your numbers so your invoices add GST (5%) and QST (9.975%). Leave blank if you are an unregistered small supplier: no tax will be charged.")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="gst-number">{tr("Numéro de TPS", "GST number")}</Label>
+                <Input id="gst-number" value={gstNumber} onChange={e => setGstNumber(e.target.value)} placeholder="123456789 RT 0001" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="qst-number">{tr("Numéro de TVQ", "QST number")}</Label>
+                <Input id="qst-number" value={qstNumber} onChange={e => setQstNumber(e.target.value)} placeholder="1234567890 TQ 0001" />
+              </div>
+            </CardContent>
+          </Card>
 
           {/* US-050 — LinkedIn */}
           <Card>
@@ -173,11 +206,11 @@ const ProEntrepreneurProfile = () => {
                 <Linkedin className="h-5 w-5 text-blue-600" />
                 LinkedIn
               </CardTitle>
-              <CardDescription>Liez votre profil LinkedIn pour renforcer votre crédibilité (US-050)</CardDescription>
+              <CardDescription>{tr("Liez votre profil LinkedIn pour renforcer votre crédibilité", "Link your LinkedIn profile to build credibility")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-2">
-                <Label>URL du profil LinkedIn</Label>
+                <Label>{tr("URL du profil LinkedIn", "LinkedIn profile URL")}</Label>
                 <Input
                   value={linkedinUrl}
                   onChange={e => setLinkedinUrl(e.target.value)}
@@ -187,7 +220,7 @@ const ProEntrepreneurProfile = () => {
               {linkedinUrl && (
                 <div className="flex items-center gap-1.5 text-sm text-green-600">
                   <CheckCircle2 className="h-4 w-4" />
-                  Profil LinkedIn lié — badge vérifié visible sur votre profil public
+                  {tr("Profil LinkedIn lié — badge vérifié visible sur votre profil public", "LinkedIn profile linked — verified badge shown on your public profile")}
                 </div>
               )}
             </CardContent>
@@ -198,11 +231,10 @@ const ProEntrepreneurProfile = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Award className="h-5 w-5 text-amber-500" />
-                Certifications et accréditations
+                {tr("Certifications et accréditations", "Certifications and accreditations")}
               </CardTitle>
               <CardDescription>
-                Certifications générales de votre entreprise (ex: ISO, APCHQ, ASP Construction).
-                Les licences RBQ et certifications CCQ sont gérées dans le profil métier.
+                {tr("Certifications générales de votre entreprise (ex. : ISO, APCHQ, ASP Construction). Les licences RBQ et certifications CCQ sont gérées dans le profil métier.", "General certifications for your business (e.g. ISO, APCHQ, ASP Construction). RBQ licences and CCQ certifications are managed in the trade profile.")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -230,24 +262,24 @@ const ProEntrepreneurProfile = () => {
               )}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <Input
-                  placeholder="Nom de la certification"
+                  placeholder={tr("Nom de la certification", "Certification name")}
                   value={newCert.name}
                   onChange={e => setNewCert({ ...newCert, name: e.target.value })}
                 />
                 <Input
-                  placeholder="Organisme émetteur"
+                  placeholder={tr("Organisme émetteur", "Issuing body")}
                   value={newCert.issuer}
                   onChange={e => setNewCert({ ...newCert, issuer: e.target.value })}
                 />
                 <Input
-                  placeholder="Année"
+                  placeholder={tr("Année", "Year")}
                   value={newCert.year}
                   onChange={e => setNewCert({ ...newCert, year: e.target.value })}
                 />
               </div>
               <Button type="button" variant="outline" size="sm" onClick={addCertification}>
                 <Plus className="h-4 w-4 mr-1" />
-                Ajouter une certification
+                {tr("Ajouter une certification", "Add a certification")}
               </Button>
             </CardContent>
           </Card>
@@ -259,11 +291,11 @@ const ProEntrepreneurProfile = () => {
                 <Globe className="h-5 w-5 text-primary" />
                 Langues et zones de service
               </CardTitle>
-              <CardDescription>Langues de travail et régions du Québec couvertes (US-049)</CardDescription>
+              <CardDescription>{tr("Langues de travail et régions du Québec couvertes", "Working languages and Quebec regions covered")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-3">
-                <Label>Langues parlées</Label>
+                <Label>{tr("Langues parlées", "Spoken languages")}</Label>
                 <div className="flex flex-wrap gap-2">
                   {LANGUAGES.map(lang => (
                     <button
@@ -287,7 +319,7 @@ const ProEntrepreneurProfile = () => {
               <div className="space-y-3">
                 <Label className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  Zones de service
+                  {tr("Zones de service", "Service areas")}
                   {selectedZones.length > 0 && (
                     <Badge variant="secondary">{selectedZones.length} zone{selectedZones.length > 1 ? "s" : ""}</Badge>
                   )}
@@ -314,10 +346,10 @@ const ProEntrepreneurProfile = () => {
 
           <div className="flex justify-end gap-3">
             <Button variant="outline" onClick={() => navigate("/pro/dashboard")}>
-              Retour au tableau de bord
+              {tr("Retour au tableau de bord", "Back to dashboard")}
             </Button>
             <Button onClick={saveProfile} disabled={saving} className="min-w-[180px]">
-              {saving ? "Enregistrement..." : "Enregistrer le profil entrepreneur"}
+              {saving ? tr("Enregistrement...", "Saving...") : tr("Enregistrer le profil entrepreneur", "Save contractor profile")}
             </Button>
           </div>
         </div>

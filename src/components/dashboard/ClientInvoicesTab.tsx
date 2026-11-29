@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Receipt, CheckCircle2, Download } from "lucide-react";
 import type { ClientContract } from "./ClientContractsTab";
+import ClientOfficialInvoices from "./ClientOfficialInvoices";
 
 export interface MilestoneTransaction {
   id: string;
@@ -24,15 +25,18 @@ interface ClientInvoicesTabProps {
   contracts: ClientContract[];
   milestones: MilestoneTransaction[];
   onDownloadInvoice: (contract: ClientContract) => void;
+  userId: string;
 }
 
 /** Onglet « Factures » du tableau de bord client : historique des transactions et jalons de paiement. */
-export default function ClientInvoicesTab({ contracts, milestones, onDownloadInvoice }: ClientInvoicesTabProps) {
+export default function ClientInvoicesTab({ contracts, milestones, onDownloadInvoice, userId }: ClientInvoicesTabProps) {
   const { t, i18n } = useTranslation();
   const dateLocale = i18n.language.startsWith("fr") ? fr : enUS;
 
   return (
     <div className="space-y-6">
+      <ClientOfficialInvoices userId={userId} />
+
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

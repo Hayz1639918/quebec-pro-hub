@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useBilingual } from "@/i18n/useBilingual";
 import DOMPurify from "dompurify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ export const ContractViewer = ({
   currentUserId,
 }: ContractViewerProps) => {
   const { t, i18n } = useTranslation();
+  const tr = useBilingual();
   const { toast } = useToast();
   const [contract, setContract] = useState<Contract | null>(null);
   const [loading, setLoading] = useState(true);
@@ -175,7 +177,7 @@ export const ContractViewer = ({
     signatureData: SignatureSubmission,
   ): Promise<SignatureData> => {
     if (!contract || !currentUserId) {
-      throw new Error('Contrat ou utilisateur introuvable.');
+      throw new Error(tr("Contrat ou utilisateur introuvable.", "Contract or user not found."));
     }
 
     try {
@@ -189,7 +191,7 @@ export const ContractViewer = ({
         title: t('contracts.signed_successfully'),
         description: result.emailSent
           ? t('contracts.signed_successfully_description')
-          : 'La signature est enregistrée. Le courriel de confirmation pourra être renvoyé plus tard.',
+          : tr("La signature est enregistrée. Le courriel de confirmation pourra être renvoyé plus tard.", "Your signature is saved. The confirmation email can be resent later."),
       });
       return result.signatureData;
     } catch (error) {
@@ -231,11 +233,11 @@ export const ContractViewer = ({
   const approveMilestone = async (milestoneId: string) => {
     try {
       await supabase.rpc('approve_milestone', { p_milestone: milestoneId });
-      toast({ title: 'Jalon approuvé', description: 'Le jalon a été approuvé avec succès.' });
+      toast({ title: tr("Jalon approuvé", "Milestone approved"), description: tr("Le jalon a été approuvé avec succès.", "The milestone was approved.") });
       await fetchMilestones();
     } catch (e) {
       console.error('Error approving milestone:', e);
-      toast({ variant: 'destructive', title: 'Erreur', description: "Impossible d'approuver le jalon." });
+      toast({ variant: 'destructive', title: tr("Erreur", "Error"), description: tr("Impossible d'approuver le jalon.", "Unable to approve the milestone.") });
     }
   };
 
@@ -243,13 +245,13 @@ export const ContractViewer = ({
     if (!rejectingMilestone) return;
     try {
       await supabase.rpc('reject_milestone', { p_milestone: rejectingMilestone, p_reason: rejectReason || null });
-      toast({ title: 'Jalon rejeté', description: 'Le jalon a été rejeté.' });
+      toast({ title: tr("Jalon rejeté", "Milestone rejected"), description: tr("Le jalon a été rejeté.", "The milestone was rejected.") });
       setRejectingMilestone(null);
       setRejectReason("");
       await fetchMilestones();
     } catch (e) {
       console.error('Error rejecting milestone:', e);
-      toast({ variant: 'destructive', title: 'Erreur', description: "Impossible de rejeter le jalon." });
+      toast({ variant: 'destructive', title: tr("Erreur", "Error"), description: tr("Impossible de rejeter le jalon.", "Unable to reject the milestone.") });
     }
   };
 
@@ -374,7 +376,7 @@ export const ContractViewer = ({
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5" />
-              Document du contrat
+              {tr("Document du contrat", "Contract document")}
             </CardTitle>
             <Button
               variant="outline"
@@ -401,7 +403,7 @@ export const ContractViewer = ({
                   const clientSigData = contract.client_signature_data as SignatureData;
                   const clientDate = formatDate(contract.client_signed_at);
                   
-                  printContent = injectSig(printContent, 'Signature du client', clientSigData.signature_image, clientDate);
+                  printContent = injectSig(printContent, "Signature du client", clientSigData.signature_image, clientDate);
                   
                   // Update date field
                   const clientBlockRegex = /(Signature du client[\s\S]*?<span class="field-label">Date :<\/span>\s*<span class="field-value">)[^<]*(<\/span>)/gi;
@@ -431,7 +433,7 @@ export const ContractViewer = ({
               }}
             >
               <Download className="h-4 w-4 mr-2" />
-              Ouvrir / Imprimer
+              {tr("Ouvrir / Imprimer", "Open / Print")}
             </Button>
           </div>
         </CardHeader>
@@ -482,7 +484,7 @@ export const ContractViewer = ({
               // Inject signature image
               content = injectSignatureInBlock(
                 content,
-                'Signature du client',
+                "Signature du client",
                 clientSigData.signature_image,
                 contract.client_signed_at
               );
@@ -561,14 +563,14 @@ export const ContractViewer = ({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Pen className="h-5 w-5" />
-            Statut des signatures
+            {tr("Statut des signatures", "Signature status")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Client Signature Status */}
             <div className="border rounded-lg p-6 bg-slate-50">
-              <h4 className="font-semibold mb-4 text-center">Signature du client</h4>
+              <h4 className="font-semibold mb-4 text-center">{tr("Signature du client", "Client signature")}</h4>
               <div className="flex flex-col items-center">
                 {contract.client_signed_at ? (
                   <>
@@ -587,7 +589,7 @@ export const ContractViewer = ({
                     )}
                     <div className="flex items-center gap-2 text-success mb-2">
                       <CheckCircle2 className="h-5 w-5" />
-                      <span className="font-medium">Signé</span>
+                      <span className="font-medium">{tr("Signé", "Signed")}</span>
                     </div>
                     <p className="text-sm text-muted-foreground">{contract.client_name}</p>
                     <p className="text-xs text-muted-foreground">{formatDate(contract.client_signed_at)}</p>
@@ -602,7 +604,7 @@ export const ContractViewer = ({
                     <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center mb-3">
                       <Clock className="h-8 w-8 text-slate-400" />
                     </div>
-                    <p className="text-muted-foreground">En attente de signature</p>
+                    <p className="text-muted-foreground">{tr("En attente de signature", "Awaiting signature")}</p>
                     <p className="text-sm text-muted-foreground">{contract.client_name}</p>
                   </>
                 )}
@@ -611,7 +613,7 @@ export const ContractViewer = ({
 
             {/* Professional Signature Status */}
             <div className="border rounded-lg p-6 bg-slate-50">
-              <h4 className="font-semibold mb-4 text-center">Signature de l'entrepreneur</h4>
+              <h4 className="font-semibold mb-4 text-center">{tr("Signature de l'entrepreneur", "Contractor signature")}</h4>
               <div className="flex flex-col items-center">
                 {contract.professional_signed_at ? (
                   <>
@@ -630,7 +632,7 @@ export const ContractViewer = ({
                     )}
                     <div className="flex items-center gap-2 text-success mb-2">
                       <CheckCircle2 className="h-5 w-5" />
-                      <span className="font-medium">Signé</span>
+                      <span className="font-medium">{tr("Signé", "Signed")}</span>
                     </div>
                     <p className="text-sm text-muted-foreground">{contract.professional_name}</p>
                     <p className="text-xs text-muted-foreground">{formatDate(contract.professional_signed_at)}</p>
@@ -645,7 +647,7 @@ export const ContractViewer = ({
                     <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center mb-3">
                       <Clock className="h-8 w-8 text-slate-400" />
                     </div>
-                    <p className="text-muted-foreground">En attente de signature</p>
+                    <p className="text-muted-foreground">{tr("En attente de signature", "Awaiting signature")}</p>
                     <p className="text-sm text-muted-foreground">{contract.professional_name}</p>
                     {contract.company_name && (
                       <p className="text-xs text-muted-foreground">{contract.company_name}</p>
@@ -664,7 +666,7 @@ export const ContractViewer = ({
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span className="font-medium">Modalité de règlement</span>
+              <span className="font-medium">{tr("Modalité de règlement", "Payment arrangement")}</span>
             </div>
             <PaymentHandlingBadge
               mode={(contract.payment_handling === "offline" ? "offline" : "platform") as PaymentHandlingMode}
@@ -684,20 +686,20 @@ export const ContractViewer = ({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <DollarSign className="h-5 w-5" />
-              Jalons de paiement ({milestones.length})
+              {tr('Jalons de paiement', 'Payment milestones')} ({milestones.length})
             </CardTitle>
             <CardDescription>
-              Total: {formatCurrency(milestones.reduce((s, m) => s + m.amount, 0), contract?.currency || 'CAD')}
+              {tr('Total :', 'Total:')} {formatCurrency(milestones.reduce((s, m) => s + m.amount, 0), contract?.currency || 'CAD')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {milestones.map(m => {
               const statusConfig: Record<string, { label: string; className: string }> = {
-                pending: { label: 'En attente', className: 'bg-muted text-muted-foreground' },
-                requested: { label: 'Validation demandée', className: 'bg-warning-light text-warning' },
-                approved: { label: 'Approuvé', className: 'bg-success-light text-success' },
-                rejected: { label: 'Rejeté', className: 'bg-destructive/10 text-destructive' },
-                paid: { label: 'Payé', className: 'bg-success-light text-success' },
+                pending: { label: tr("En attente", "Pending"), className: 'bg-muted text-muted-foreground' },
+                requested: { label: tr("Validation demandée", "Approval requested"), className: 'bg-warning-light text-warning' },
+                approved: { label: tr("Approuvé", "Approved"), className: 'bg-success-light text-success' },
+                rejected: { label: tr("Rejeté", "Rejected"), className: 'bg-destructive/10 text-destructive' },
+                paid: { label: tr("Payé", "Paid"), className: 'bg-success-light text-success' },
               };
               const cfg = statusConfig[m.status] || statusConfig.pending;
               return (
@@ -709,25 +711,25 @@ export const ContractViewer = ({
                     </div>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <span className="font-semibold text-foreground">{formatCurrency(m.amount, contract?.currency || 'CAD')}</span>
-                      {m.due_date && <span>Échéance: {formatDate(m.due_date)}</span>}
+                      {m.due_date && <span>{tr("Échéance:", "Due:")} {formatDate(m.due_date)}</span>}
                     </div>
                   </div>
                   <div className="flex gap-2">
                     {currentUserId === contract?.professional_id && (m.status === 'pending' || m.status === 'rejected') && (
                       <Button size="sm" onClick={() => requestValidation(m.id)}>
                         <RotateCcw className="h-3 w-3 mr-1" />
-                        {m.status === 'rejected' ? 'Resoumettre' : 'Demander validation'}
+                        {m.status === 'rejected' ? tr('Resoumettre', 'Resubmit') : tr('Demander validation', 'Request approval')}
                       </Button>
                     )}
                     {currentUserId === contract?.client_id && m.status === 'requested' && (
                       <>
                         <Button size="sm" onClick={() => approveMilestone(m.id)}>
                           <CheckCircle2 className="h-3 w-3 mr-1" />
-                          Approuver
+                          {tr("Approuver", "Approve")}
                         </Button>
                         <Button size="sm" variant="destructive" onClick={() => setRejectingMilestone(m.id)}>
                           <XCircle className="h-3 w-3 mr-1" />
-                          Rejeter
+                          {tr("Rejeter", "Reject")}
                         </Button>
                       </>
                     )}
@@ -743,14 +745,14 @@ export const ContractViewer = ({
       <Dialog open={!!rejectingMilestone} onOpenChange={(open) => { if (!open) { setRejectingMilestone(null); setRejectReason(""); } }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rejeter le jalon</DialogTitle>
+            <DialogTitle>{tr("Rejeter le jalon", "Reject milestone")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Veuillez indiquer le motif du rejet. L'entrepreneur sera notifié et pourra resoumettre le jalon.
+              {tr("Veuillez indiquer le motif du rejet. L'entrepreneur sera notifié et pourra resoumettre le jalon.", "Please give the reason for rejecting. The contractor will be notified and can resubmit the milestone.")}
             </p>
             <Textarea
-              placeholder="Motif du rejet (optionnel)..."
+              placeholder={tr("Motif du rejet (optionnel)...", "Reason for rejection (optional)...")}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               rows={4}
@@ -758,10 +760,10 @@ export const ContractViewer = ({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => { setRejectingMilestone(null); setRejectReason(""); }}>
-              Annuler
+              {tr("Annuler", "Cancel")}
             </Button>
             <Button variant="destructive" onClick={rejectMilestone}>
-              Confirmer le rejet
+              {tr("Confirmer le rejet", "Confirm rejection")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -776,14 +778,14 @@ export const ContractViewer = ({
               onClick={() => setDisputeDialogOpen(true)}
             >
               <AlertTriangle className="h-4 w-4 mr-2" />
-              Signaler un litige
+              {tr("Signaler un litige", "Report a dispute")}
             </Button>
           </div>
 
           <Dialog open={disputeDialogOpen} onOpenChange={setDisputeDialogOpen}>
             <DialogContent className="max-w-lg">
               <DialogHeader>
-                <DialogTitle>Signaler un litige</DialogTitle>
+                <DialogTitle>{tr("Signaler un litige", "Report a dispute")}</DialogTitle>
               </DialogHeader>
               <DisputeForm
                 contractId={contractId}
@@ -803,10 +805,10 @@ export const ContractViewer = ({
           <CardContent className="pt-6">
             <div className="text-center">
               <h3 className="text-lg font-semibold mb-2">
-                {currentUserId === contract.client_id ? 'Signez ce contrat' : 'Signez ce contrat en tant qu\'entrepreneur'}
+                {currentUserId === contract.client_id ? tr('Signez ce contrat', 'Sign this contract') : tr('Signez ce contrat en tant qu\'entrepreneur', 'Sign this contract as the contractor')}
               </h3>
               <p className="text-muted-foreground mb-4">
-                En signant ce contrat, vous acceptez les termes et conditions ci-dessus.
+                {tr("En signant ce contrat, vous acceptez les termes et conditions ci-dessus.", "By signing this contract, you accept the terms and conditions above.")}
               </p>
               <ESignature
                 onSignatureComplete={handleSignContract}

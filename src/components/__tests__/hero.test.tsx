@@ -19,7 +19,7 @@ describe('Hero', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/La construction, mieux organisée/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Publiez votre besoin, découvrez des professionnels au Québec et gardez vos échanges et vos contrats au même endroit/i),
+      screen.getByText(/jusqu'à 3 entrepreneurs de votre région/i),
     ).toBeInTheDocument();
   });
 
@@ -30,7 +30,7 @@ describe('Hero', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('button', { name: /publier un projet/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /déposer une demande/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /trouver un professionnel/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /rechercher/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/type de projet/i)).toBeInTheDocument();

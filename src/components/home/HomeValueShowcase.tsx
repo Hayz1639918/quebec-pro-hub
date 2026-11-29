@@ -1,43 +1,45 @@
 import { ArrowRight, BriefcaseBusiness, Home, MessageSquareText, FileCheck2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import clientImage from "@/assets/client-success.jpg";
 import professionalImage from "@/assets/contractor-profile.jpg";
 
 const HomeValueShowcase = () => {
   const navigate = useNavigate();
 
+  const { t } = useTranslation();
+  const points = (key: string) => t(`home.paths.${key}.points`, { returnObjects: true }) as string[];
+
   const paths = [
     {
-      eyebrow: "Pour les propriétaires",
-      title: "Du besoin au bon professionnel, sans perdre le fil",
-      description: "Publiez votre projet, comparez les profils et centralisez les échanges, documents et étapes importantes au même endroit.",
+      key: "client",
       image: clientImage,
-      alt: "Projet résidentiel en construction",
       icon: Home,
-      action: "Publier un projet",
-      onClick: () => navigate("/dashboard/new-project"),
-      points: ["Projet clair et structuré", "Échanges centralisés", "Suivi des contrats"],
+      onClick: () => navigate("/demande"),
     },
     {
-      eyebrow: "Pour les professionnels",
-      title: "Une vitrine claire pour développer vos projets",
-      description: "Présentez votre entreprise, découvrez des projets pertinents et gérez vos échanges avec les clients depuis un espace professionnel.",
+      key: "pro",
       image: professionalImage,
-      alt: "Professionnel de la construction sur un chantier",
       icon: BriefcaseBusiness,
-      action: "Découvrir l'espace pro",
       onClick: () => navigate("/auth?mode=signup&type=professional"),
-      points: ["Profil professionnel", "Projets à proximité", "Gestion des propositions"],
     },
-  ];
+  ].map((path) => ({
+    ...path,
+    eyebrow: t(`home.paths.${path.key}.eyebrow`),
+    title: t(`home.paths.${path.key}.title`),
+    description: t(`home.paths.${path.key}.description`),
+    alt: t(`home.paths.${path.key}.alt`),
+    action: t(`home.paths.${path.key}.action`),
+    points: points(path.key),
+  }));
 
   return (
     <section className="bg-[#f7f9fc] py-16 sm:py-20 lg:py-24 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-10 sm:mb-12 bn-reveal">
-          <span className="font-ui text-xs font-semibold uppercase tracking-[0.16em] text-primary/65">Deux parcours, un même espace</span>
+          <span className="font-ui text-xs font-semibold uppercase tracking-[0.16em] text-primary/65">{t("home.paths.eyebrow")}</span>
           <h2 className="font-ui text-3xl sm:text-4xl font-bold tracking-tight text-primary mt-3">
-            BâtirNet accompagne les deux côtés du projet
+            {t("home.paths.title")}
           </h2>
         </div>
 
@@ -46,7 +48,7 @@ const HomeValueShowcase = () => {
             const Icon = path.icon;
             return (
               <article
-                key={path.eyebrow}
+                key={path.key}
                 className="group overflow-hidden rounded-[1.75rem] bg-white border border-slate-200/80 shadow-[0_22px_60px_-38px_rgba(13,43,69,0.45)] bn-card-lift bn-reveal"
                 style={{ animationDelay: `${index * 110}ms` }}
               >

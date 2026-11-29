@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { useBilingual } from "@/i18n/useBilingual";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
@@ -35,7 +37,7 @@ import {
   Send,
 } from "lucide-react";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
+import { fr, enUS } from "date-fns/locale";
 
 type PaymentStatus =
   | "pending"
@@ -73,13 +75,16 @@ interface Payment {
   metadata: PaymentMetadata | null;
 }
 
-const methodLabels: Record<DirectMethod, string> = {
-  transfer: "Virement bancaire",
-  cheque: "Chèque",
-  cash: "Comptant",
+const methodLabels: Record<DirectMethod, [string, string]> = {
+  transfer: ["Virement bancaire", "Bank transfer"],
+  cheque: ["Chèque", "Cheque"],
+  cash: ["Comptant", "Cash"],
 };
 
 const ProPayments = () => {
+  const { i18n } = useTranslation();
+  const dateLocale = i18n.language.startsWith('en') ? enUS : fr;
+  const tr = useBilingual();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -170,7 +175,7 @@ const ProPayments = () => {
         method: receiveMethod,
         note: receiveNote.trim() || null,
       });
-      if (error) throw new Error(error.message || "Impossible de confirmer la réception");
+      if (error) throw new Error(error.message || tr("Impossible de confirmer la réception", "Unable to confirm receipt"));
 
       const receivedAt = new Date().toISOString();
       setPayments((current) =>
@@ -192,12 +197,12 @@ const ProPayments = () => {
       );
       setReceiveOpen(false);
       toast({
-        title: "Réception confirmée",
-        description: "BâtirNet a enregistré que vous avez reçu ce paiement directement du client.",
+        title: tr("Réception confirmée", "Receipt confirmed"),
+        description: tr("BâtirNet a enregistré que vous avez reçu ce paiement directement du client.", "BâtirNet recorded that you received this payment directly from the client."),
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Impossible de confirmer la réception";
-      toast({ variant: "destructive", title: "Erreur", description: message });
+      const message = error instanceof Error ? error.message : tr("Impossible de confirmer la réception", "Unable to confirm receipt");
+      toast({ variant: "destructive", title: tr("Erreur", "Error"), description: message });
     } finally {
       setSubmitting(false);
     }
@@ -247,7 +252,7 @@ const ProPayments = () => {
       <div className="min-h-screen flex flex-col">
         <Navigation />
         <main className="container mx-auto px-4 pt-24 pb-12 flex-1">
-          <LoadError message="Impossible de charger vos paiements. Vos données sont temporairement indisponibles."
+          <LoadError message={tr("Impossible de charger vos paiements. Vos données sont temporairement indisponibles.", "Unable to load your payments. Your data is temporarily unavailable.")}
             onRetry={loadPage} />
         </main>
         <Footer />
@@ -261,7 +266,7 @@ const ProPayments = () => {
       <main className="container mx-auto px-4 py-8 max-w-5xl pt-24 flex-1">
         <Button variant="ghost" onClick={() => navigate("/pro/dashboard")} className="gap-2 mb-6 -ml-2">
           <ArrowLeft className="h-4 w-4" />
-          Tableau de bord
+          {tr("Tableau de bord", "Dashboard")}
         </Button>
 
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
@@ -270,10 +275,10 @@ const ProPayments = () => {
               <Banknote className="h-7 w-7 text-primary" />
               Paiements
             </h1>
-            <p className="text-muted-foreground mt-1">Suivi des règlements reçus directement de vos clients.</p>
+            <p className="text-muted-foreground mt-1">{tr("Suivi des règlements reçus directement de vos clients.", "Track payments received directly from your clients.")}</p>
           </div>
           <Button variant="outline" onClick={() => navigate("/pro/invoices")}>
-            <FileText className="h-4 w-4 mr-2" /> Mes factures
+            <FileText className="h-4 w-4 mr-2" /> {tr("Mes factures", "My invoices")}
           </Button>
         </div>
 
@@ -281,7 +286,7 @@ const ProPayments = () => {
           <CardContent className="p-4 flex items-start gap-3">
             <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
             <div className="text-sm">
-              <p className="font-medium">Les paiements se font directement entre vous et le client.</p>
+              <p className="font-medium">{tr("Les paiements se font directement entre vous et le client.", "Payments are made directly between you and the client.")}</p>
               <p className="text-muted-foreground mt-1">
                 BâtirNet ne reçoit, ne protège et ne libère aucun fonds. Quand le client indique qu'un paiement est envoyé, vérifiez votre compte ou le moyen convenu, puis marquez-le comme reçu.
               </p>
@@ -292,7 +297,7 @@ const ProPayments = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
           <Card>
             <CardContent className="p-4">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">À recevoir / confirmer</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">{tr("À recevoir / confirmer", "To receive / confirm")}</p>
               <p className="text-2xl font-bold">
                 {totalWaiting.toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}
               </p>
@@ -300,13 +305,13 @@ const ProPayments = () => {
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Clients indiquent envoyé</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">{tr("Clients indiquent envoyé", "Clients marked as sent")}</p>
               <p className="text-2xl font-bold">{clientSentCount}</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Réception confirmée</p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground mb-2">{tr("Réception confirmée", "Receipt confirmed")}</p>
               <p className="text-2xl font-bold">
                 {totalReceived.toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}
               </p>
@@ -316,10 +321,10 @@ const ProPayments = () => {
 
         <Tabs defaultValue="all">
           <TabsList className="mb-4 flex-wrap h-auto">
-            <TabsTrigger value="all">Tous</TabsTrigger>
-            <TabsTrigger value="waiting">À recevoir</TabsTrigger>
-            <TabsTrigger value="sent">Client a envoyé</TabsTrigger>
-            <TabsTrigger value="received">Reçus</TabsTrigger>
+            <TabsTrigger value="all">{tr("Tous", "All")}</TabsTrigger>
+            <TabsTrigger value="waiting">{tr("À recevoir", "To receive")}</TabsTrigger>
+            <TabsTrigger value="sent">{tr("Client a envoyé", "Client sent")}</TabsTrigger>
+            <TabsTrigger value="received">{tr("Reçus", "Received")}</TabsTrigger>
           </TabsList>
 
           {(["all", "waiting", "sent", "received"] as const).map((tab) => (
@@ -328,7 +333,7 @@ const ProPayments = () => {
                 <Card>
                   <CardContent className="py-12 text-center text-muted-foreground">
                     <Inbox className="h-10 w-10 opacity-40 mx-auto mb-3" />
-                    <p className="font-medium text-foreground">Aucun paiement dans cette catégorie</p>
+                    <p className="font-medium text-foreground">{tr("Aucun paiement dans cette catégorie", "No payments in this category")}</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -370,15 +375,15 @@ const ProPayments = () => {
                                   <Send className="h-3 w-3" /> Déclaré envoyé par le client
                                 </p>
                                 <p className="mt-1">
-                                  {format(new Date(payment.metadata.payment_sent_at), "dd MMM yyyy 'à' HH:mm", { locale: fr })}
-                                  {payment.metadata.payment_sent_method ? ` · ${methodLabels[payment.metadata.payment_sent_method]}` : ""}
+                                  {format(new Date(payment.metadata.payment_sent_at), i18n.language.startsWith("en") ? "MMM d, yyyy 'at' HH:mm" : "dd MMM yyyy 'à' HH:mm", { locale: dateLocale })}
+                                  {payment.metadata.payment_sent_method ? ` · ${tr(...methodLabels[payment.metadata.payment_sent_method])}` : ""}
                                 </p>
                                 {payment.metadata.payment_sent_note && <p className="mt-1">Note : {payment.metadata.payment_sent_note}</p>}
                               </div>
                             )}
                             {received && payment.released_at && (
                               <p className="text-xs text-success mt-2">
-                                Vous avez confirmé la réception le {format(new Date(payment.released_at), "dd MMM yyyy", { locale: fr })}
+                                Vous avez confirmé la réception le {format(new Date(payment.released_at), "dd MMM yyyy", { locale: dateLocale })}
                               </p>
                             )}
                           </div>
@@ -397,7 +402,7 @@ const ProPayments = () => {
                           )}
                           {payment.status === "pending" && (
                             <Button size="sm" onClick={() => openReceiveDialog(payment)}>
-                              <CheckCircle2 className="h-3 w-3 mr-1" /> Marquer comme reçu
+                              <CheckCircle2 className="h-3 w-3 mr-1" /> {tr("Marquer comme reçu", "Mark as received")}
                             </Button>
                           )}
                           {received && (
@@ -419,7 +424,7 @@ const ProPayments = () => {
       <Dialog open={receiveOpen} onOpenChange={setReceiveOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Confirmer la réception</DialogTitle>
+            <DialogTitle>{tr("Confirmer la réception", "Confirm receipt")}</DialogTitle>
             <DialogDescription>
               {selectedPayment && `${selectedPayment.milestone} — ${selectedPayment.amount.toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}`}
             </DialogDescription>
@@ -429,32 +434,32 @@ const ProPayments = () => {
               Confirmez seulement après avoir vérifié que le paiement vous est réellement parvenu. BâtirNet enregistre votre confirmation, mais ne vérifie pas le transfert bancaire.
             </div>
             <div className="space-y-2">
-              <Label htmlFor="receive-method">Méthode reçue</Label>
+              <Label htmlFor="receive-method">{tr("Méthode reçue", "Method received")}</Label>
               <Select value={receiveMethod} onValueChange={(value) => setReceiveMethod(value as DirectMethod)}>
                 <SelectTrigger id="receive-method"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="transfer">Virement bancaire</SelectItem>
-                  <SelectItem value="cheque">Chèque</SelectItem>
-                  <SelectItem value="cash">Comptant</SelectItem>
+                  <SelectItem value="transfer">{tr("Virement bancaire", "Bank transfer")}</SelectItem>
+                  <SelectItem value="cheque">{tr("Chèque", "Cheque")}</SelectItem>
+                  <SelectItem value="cash">{tr("Comptant", "Cash")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="receive-note">Note facultative</Label>
+              <Label htmlFor="receive-note">{tr("Note facultative", "Optional note")}</Label>
               <Textarea
                 id="receive-note"
                 value={receiveNote}
                 onChange={(event) => setReceiveNote(event.target.value)}
                 maxLength={500}
-                placeholder="Ex. Virement reçu, référence 1234"
+                placeholder={tr("Ex. Virement reçu, référence 1234", "E.g. Transfer received, reference 1234")}
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setReceiveOpen(false)}>Annuler</Button>
+            <Button variant="outline" onClick={() => setReceiveOpen(false)}>{tr("Annuler", "Cancel")}</Button>
             <Button onClick={markAsReceived} disabled={submitting}>
               {submitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-              Confirmer la réception
+              {tr("Confirmer la réception", "Confirm receipt")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -41,8 +41,8 @@ const Footer = () => {
               {t("footer.tagline")}
             </p>
             <div className="font-mono text-[10px] text-white/60 uppercase tracking-[0.1em] leading-loose">
-              <div>Québec, Canada</div>
-              <div>Plateforme de mise en relation pour vos projets</div>
+              <div>{t("home.footer_location")}</div>
+              <div>{t("home.footer_tagline2")}</div>
             </div>
           </div>
 

@@ -24,13 +24,17 @@ i18n
   .init({
     resources,
     fallbackLng: 'fr', // Langue par défaut si détection échoue
-    lng: 'fr', // Langue initiale
+    // Pas de `lng` forcé : il écrasait le choix enregistré de l'utilisateur
+    // (un visiteur qui choisissait l'anglais revenait en français au rechargement).
+    supportedLngs: ['fr', 'en'],
+    load: 'languageOnly', // en-CA → en, fr-CA → fr
     debug: false, // Mode debug (mettre à true pour voir les logs)
     
     // Options de détection
     detection: {
-      // Ordre de détection: localStorage -> cookie -> navigateur -> défaut
-      order: ['localStorage', 'cookie', 'navigator'],
+      // Français par défaut (Québec, Charte de la langue française) ; l'anglais
+      // seulement si l'utilisateur l'a choisi : localStorage -> cookie -> défaut.
+      order: ['localStorage', 'cookie'],
       // Clés de stockage
       lookupLocalStorage: 'i18nextLng',
       lookupCookie: 'i18next',
@@ -52,3 +56,10 @@ i18n
 
 export default i18n;
 
+
+// Garde l'attribut lang du document synchronisé (lecteurs d'écran, traduction du navigateur).
+const syncDocumentLang = (lng: string) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = lng.startsWith('en') ? 'en' : 'fr';
+};
+syncDocumentLang(i18n.language || 'fr');
+i18n.on('languageChanged', syncDocumentLang);

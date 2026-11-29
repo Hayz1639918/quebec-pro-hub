@@ -1,4 +1,5 @@
 import React from "react";
+import { useBilingual } from "@/i18n/useBilingual";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -41,6 +42,7 @@ type NavigationProps = {
 
 const Navigation = ({ variant = "default" }: NavigationProps) => {
   const { t } = useTranslation();
+  const tr = useBilingual();
   const [user, setUser] = useState<{id: string; email?: string} | null>(null);
   const [profile, setProfile] = useState<{
     user_type: string;
@@ -138,18 +140,22 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
     navigate(path);
   };
 
+  const isProfessionalUser = profile?.user_type === "professional";
+
   const homeLinks: { label: string; path: string; hasChevron?: boolean }[] = [
-    { label: "Trouver un professionnel", path: "/professionals" },
-    { label: "Publier un projet", path: "/dashboard/new-project" },
-    { label: "Comment ça fonctionne", path: "/#how-it-works" },
-    { label: "Ressources", path: "/#how-it-works", hasChevron: true },
-    { label: "À propos", path: "/#how-it-works" },
+    { label: t("nav_links.find_pro"), path: "/professionals" },
+    { label: t("nav_links.post_request"), path: "/demande" },
+    { label: t("nav_links.how_it_works"), path: "/#how-it-works" },
+    { label: t("nav_links.for_contractors"), path: "/guide/professional" },
+    { label: t("nav_links.about"), path: "/about" },
   ];
 
   const defaultLinks: { label: string; path: string; hasChevron?: boolean }[] = [
-    { label: "Entrepreneurs", path: "/professionals?type=entrepreneur" },
-    { label: "Professionnels", path: "/professionals?type=trade_professional" },
-    { label: "Projets", path: "/projects" },
+    { label: t("nav_links.contractors"), path: "/professionals?type=entrepreneur" },
+    { label: t("nav_links.trades"), path: "/professionals?type=trade_professional" },
+    isProfessionalUser
+      ? { label: t("nav_links.received_requests"), path: "/projects" }
+      : { label: t("nav_links.post_request"), path: "/demande" },
   ];
 
   return (
@@ -179,7 +185,7 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
               type="button"
               className="flex items-center flex-shrink-0 cursor-pointer touch-target group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               onClick={() => navigateTo("/")}
-              aria-label="Retour à l'accueil BâtirNet"
+              aria-label={tr("Retour à l'accueil BâtirNet", "Back to BâtirNet home")}
             >
               <Logo size={isHome ? 38 : 42} className="transition-transform duration-200 group-hover:scale-[1.02]" />
             </button>
@@ -236,7 +242,7 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
                         <p className="font-mono text-[11px] text-muted-foreground mt-0.5">
                           {profile?.user_type === 'client' ? 'Client'
                             : profile?.professional_type === 'entrepreneur' ? 'Entrepreneur'
-                            : profile?.professional_type === 'trade_professional' ? 'Professionnel métier'
+                            : profile?.professional_type === 'trade_professional' ? tr("Professionnel métier", "Trade professional")
                             : 'Professionnel'}
                         </p>
                       </div>
@@ -249,7 +255,7 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => navigate("/dashboard/profile")} className="cursor-pointer font-ui text-sm">
                             <User className="mr-2 h-4 w-4 text-primary/60" />
-                            Mon profil
+                            {tr("Mon profil", "My profile")}
                           </DropdownMenuItem>
                         </>
                       )}
@@ -263,7 +269,7 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => navigate(profile.professional_type === 'entrepreneur' ? "/pro/entrepreneur-profile" : "/pro/profile")} className="cursor-pointer font-ui text-sm">
                                 <User className="mr-2 h-4 w-4 text-primary/60" />
-                                Mon profil
+                                {tr("Mon profil", "My profile")}
                               </DropdownMenuItem>
                             </>
                           ) : !profile.profile_completed ? (
@@ -272,7 +278,7 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
                               className="cursor-pointer font-ui text-sm"
                             >
                               <User className="mr-2 h-4 w-4 text-primary/60" />
-                              Compléter mon profil
+                              {tr("Compléter mon profil", "Complete my profile")}
                             </DropdownMenuItem>
                           ) : null}
                         </>
@@ -368,7 +374,7 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
                       {[
                         { icon: Building2, label: 'Trouver un entrepreneur', path: '/professionals?type=entrepreneur' },
                         { icon: HardHat, label: 'Trouver un professionnel', path: '/professionals?type=trade_professional' },
-                        { icon: Search, label: 'Trouver un projet', path: '/projects' },
+                        { icon: Search, label: tr("Trouver un projet", "Find a project"), path: '/projects' },
                       ].map(({ icon, label, path }) => (
                         <MobileNavItem key={path} icon={icon} label={label} onClick={() => navigateTo(path)} />
                       ))}
@@ -376,23 +382,23 @@ const Navigation = ({ variant = "default" }: NavigationProps) => {
                       {user && (
                         <>
                           <div className="px-5 pt-6 pb-2">
-                            <p className="font-mono text-[11px] text-muted-foreground uppercase tracking-[0.1em]">Mon compte</p>
+                            <p className="font-mono text-[11px] text-muted-foreground uppercase tracking-[0.1em]">{tr("Mon compte", "My account")}</p>
                           </div>
                           {profile?.user_type === 'client' && (
                             <>
                               <MobileNavItem icon={LayoutDashboard} label={t('navigation.dashboard')} onClick={() => navigateTo("/dashboard")} />
-                              <MobileNavItem icon={User} label="Mon profil" onClick={() => navigateTo("/dashboard/profile")} />
-                              <MobileNavItem icon={Banknote} label="Mes paiements" onClick={() => navigateTo("/dashboard/payments")} />
+                              <MobileNavItem icon={User} label={tr("Mon profil", "My profile")} onClick={() => navigateTo("/dashboard/profile")} />
+                              <MobileNavItem icon={Banknote} label={tr("Mes paiements", "My payments")} onClick={() => navigateTo("/dashboard/payments")} />
                             </>
                           )}
                           {profile?.user_type === 'professional' && (
                             professionalReady ? (
                               <>
                                 <MobileNavItem icon={LayoutDashboard} label="Dashboard Pro" onClick={() => navigateTo("/pro/dashboard")} />
-                                <MobileNavItem icon={User} label="Mon profil" onClick={() => navigateTo(profile.professional_type === 'entrepreneur' ? "/pro/entrepreneur-profile" : "/pro/profile")} />
+                                <MobileNavItem icon={User} label={tr("Mon profil", "My profile")} onClick={() => navigateTo(profile.professional_type === 'entrepreneur' ? "/pro/entrepreneur-profile" : "/pro/profile")} />
                               </>
                             ) : !profile.profile_completed ? (
-                              <MobileNavItem icon={User} label="Compléter mon profil" onClick={() => navigateTo(getProfessionalCompletionRoute(profile.professional_type))} />
+                              <MobileNavItem icon={User} label={tr("Compléter mon profil", "Complete my profile")} onClick={() => navigateTo(getProfessionalCompletionRoute(profile.professional_type))} />
                             ) : null
                           )}
                           {(profile?.user_type === 'client' || professionalReady) && (

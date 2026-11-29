@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useBilingual } from "@/i18n/useBilingual";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
@@ -139,12 +140,13 @@ function PasswordField({
   placeholder?: string;
   showStrength?: boolean;
 }) {
+  const tr = useBilingual();
   const strength = getPasswordStrength(value);
   const rules = [
-    { key: "minLength", label: "8 caractères minimum" },
-    { key: "hasUppercase", label: "Une lettre majuscule" },
-    { key: "hasNumber", label: "Un chiffre" },
-    { key: "hasSpecial", label: "Un caractère spécial (!@#$...)" },
+    { key: "minLength", label: tr("8 caractères minimum", "At least 8 characters") },
+    { key: "hasUppercase", label: tr("Une lettre majuscule", "One uppercase letter") },
+    { key: "hasNumber", label: tr("Un chiffre", "One number") },
+    { key: "hasSpecial", label: tr("Un caractère spécial (!@#$...)", "One special character (!@#$...)") },
   ] as const;
 
   return (
@@ -165,7 +167,7 @@ function PasswordField({
           type="button"
           onClick={onToggleShow}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-          aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          aria-label={show ? tr("Masquer le mot de passe", "Hide password") : tr("Afficher le mot de passe", "Show password")}
         >
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
@@ -188,6 +190,7 @@ function PasswordField({
 
 const Auth = () => {
   const { t } = useTranslation();
+  const tr = useBilingual();
   const [searchParams] = useSearchParams();
   const mode = searchParams.get('mode');
   const [isLogin, setIsLogin] = useState(mode !== 'signup');
@@ -402,8 +405,8 @@ const Auth = () => {
       });
       if (error) throw error;
       toast({
-        title: "Email envoyé",
-        description: "Un lien de réinitialisation vous a été envoyé. Vérifiez votre boîte de réception.",
+        title: tr("Email envoyé", "Email sent"),
+        description: tr("Un lien de réinitialisation vous a été envoyé. Vérifiez votre boîte de réception.", "A reset link has been sent to you. Check your inbox."),
       });
       setForgotPassword(false);
       setIsLogin(true);
@@ -418,7 +421,7 @@ const Auth = () => {
   const handleSetNewPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
-      showError("Les mots de passe ne correspondent pas", "Assurez-vous de saisir exactement le même mot de passe dans les deux champs.");
+      showError(tr("Les mots de passe ne correspondent pas", "Passwords do not match"), tr("Assurez-vous de saisir exactement le même mot de passe dans les deux champs.", "Make sure you enter exactly the same password in both fields."));
       return;
     }
     if (!isPasswordValid(newPassword)) {
@@ -429,14 +432,14 @@ const Auth = () => {
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      toast({ title: "Mot de passe mis à jour", description: "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe." });
+      toast({ title: tr("Mot de passe mis à jour", "Password updated"), description: tr("Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.", "You can now sign in with your new password.") });
       setIsPasswordRecovery(false);
       setIsLogin(true);
       setNewPassword("");
       setConfirmPassword("");
     } catch (error) {
-      const msg = error instanceof Error ? error.message : "Erreur lors de la mise à jour.";
-      toast({ variant: "destructive", title: "Erreur", description: msg });
+      const msg = error instanceof Error ? error.message : tr("Erreur lors de la mise à jour.", "Error while updating.");
+      toast({ variant: "destructive", title: tr("Erreur", "Error"), description: msg });
     } finally {
       setLoading(false);
     }
@@ -456,8 +459,8 @@ const Auth = () => {
 
       if (!acceptedTerms) {
         showError(
-          "Acceptation requise",
-          "Veuillez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
+          tr("Acceptation requise", "Acceptance required"),
+          tr("Veuillez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.", "Please accept the terms of use and the privacy policy to create an account."),
         );
         return;
       }
@@ -477,7 +480,7 @@ const Auth = () => {
 
       // Create user account - the database trigger will create the base profile
       // Professional details (RBQ, location) will be added after email confirmation
-      // Professionals are redirected to home page and can click "Compléter mon profil" in menu
+      // Professionals are redirected to home page and can click tr("Compléter mon profil", "Complete my profile") in menu
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -567,8 +570,8 @@ const Auth = () => {
     try {
       if (!isLogin && !acceptedTerms) {
         showError(
-          "Acceptation requise",
-          "Veuillez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.",
+          tr("Acceptation requise", "Acceptance required"),
+          tr("Veuillez accepter les conditions d’utilisation et la politique de confidentialité pour créer un compte.", "Please accept the terms of use and the privacy policy to create an account."),
         );
         return;
       }
@@ -648,18 +651,18 @@ const Auth = () => {
               {mfaFactorId
                 ? t('auth.mfa.title')
                 : isPasswordRecovery
-                ? "Nouveau mot de passe"
+                ? tr("Nouveau mot de passe", "New password")
                 : forgotPassword
-                ? "Mot de passe oublié"
+                ? tr("Mot de passe oublié", "Forgot password")
                 : isLogin ? t('auth.login.title') : t('auth.signup.title')}
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm">
               {mfaFactorId
                 ? t('auth.mfa.subtitle')
                 : isPasswordRecovery
-                ? "Choisissez un nouveau mot de passe sécurisé"
+                ? tr("Choisissez un nouveau mot de passe sécurisé", "Choose a new secure password")
                 : forgotPassword
-                ? "Entrez votre email pour recevoir un lien de réinitialisation"
+                ? tr("Entrez votre email pour recevoir un lien de réinitialisation", "Enter your email to receive a reset link")
                 : isLogin
                 ? t('auth.subtitle_login')
                 : t('auth.subtitle_signup')}
@@ -714,7 +717,7 @@ const Auth = () => {
             <form onSubmit={handleSetNewPassword} className="space-y-4">
               <PasswordField
                 id="new-password"
-                label="Nouveau mot de passe"
+                label={tr("Nouveau mot de passe", "New password")}
                 value={newPassword}
                 onChange={setNewPassword}
                 show={showPassword}
@@ -722,13 +725,13 @@ const Auth = () => {
                 showStrength
               />
               <div className="space-y-2">
-                <Label htmlFor="confirm-password">Confirmer le mot de passe</Label>
+                <Label htmlFor="confirm-password">{tr("Confirmer le mot de passe", "Confirm password")}</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="confirm-password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Répétez le nouveau mot de passe"
+                    placeholder={tr("Répétez le nouveau mot de passe", "Repeat the new password")}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="pl-10"
@@ -736,11 +739,11 @@ const Auth = () => {
                   />
                 </div>
                 {confirmPassword && newPassword !== confirmPassword && (
-                  <p className="text-xs text-destructive">Les mots de passe ne correspondent pas.</p>
+                  <p className="text-xs text-destructive">{tr("Les mots de passe ne correspondent pas.", "Passwords do not match.")}</p>
                 )}
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Mise à jour..." : "Enregistrer le nouveau mot de passe"}
+                {loading ? tr("Mise à jour...", "Updating...") : tr("Enregistrer le nouveau mot de passe", "Save the new password")}
               </Button>
             </form>
 
@@ -748,7 +751,7 @@ const Auth = () => {
           ) : forgotPassword ? (
             <form onSubmit={handleForgotPassword} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="forgot-email">Adresse email</Label>
+                <Label htmlFor="forgot-email">{tr("Adresse email", "Email address")}</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -763,7 +766,7 @@ const Auth = () => {
                 </div>
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Envoi en cours..." : "Envoyer le lien de réinitialisation"}
+                {loading ? tr("Envoi en cours...", "Sending...") : tr("Envoyer le lien de réinitialisation", "Send the reset link")}
               </Button>
               <div className="text-center">
                 <button
@@ -821,7 +824,7 @@ const Auth = () => {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                    aria-label={showPassword ? tr("Masquer le mot de passe", "Hide password") : tr("Afficher le mot de passe", "Show password")}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -837,7 +840,7 @@ const Auth = () => {
             <form onSubmit={handleSignUp} className="space-y-5">
               {/* Account type selector */}
               <div className="space-y-2">
-                <Label>Type de compte *</Label>
+                <Label>{tr("Type de compte *", "Account type *")}</Label>
                 <div className="grid grid-cols-3 gap-2">
                   {/* Client */}
                   <button
@@ -850,8 +853,8 @@ const Auth = () => {
                     }`}
                   >
                     <User className={`h-5 w-5 ${userType === "client" ? "text-primary" : "text-muted-foreground"}`} />
-                    <span className="text-xs font-medium leading-tight">Propriétaire</span>
-                    <span className="text-[10px] text-muted-foreground leading-tight">Client / particulier</span>
+                    <span className="text-xs font-medium leading-tight">{tr("Propriétaire", "Homeowner")}</span>
+                    <span className="text-[10px] text-muted-foreground leading-tight">{tr("Client / particulier", "Client / individual")}</span>
                   </button>
 
                   {/* Entrepreneur */}
@@ -865,8 +868,8 @@ const Auth = () => {
                     }`}
                   >
                     <Building2 className={`h-5 w-5 ${userType === "professional" && professionalType === "entrepreneur" ? "text-blue-600" : "text-muted-foreground"}`} />
-                    <span className="text-xs font-medium leading-tight">Entrepreneur</span>
-                    <span className="text-[10px] text-muted-foreground leading-tight">Entrepreneur général</span>
+                    <span className="text-xs font-medium leading-tight">{tr("Entrepreneur", "Contractor")}</span>
+                    <span className="text-[10px] text-muted-foreground leading-tight">{tr("Entrepreneur général", "General contractor")}</span>
                   </button>
 
                   {/* Professionnel métier */}
@@ -880,8 +883,8 @@ const Auth = () => {
                     }`}
                   >
                     <HardHat className={`h-5 w-5 ${userType === "professional" && professionalType === "trade_professional" ? "text-amber-600" : "text-muted-foreground"}`} />
-                    <span className="text-xs font-medium leading-tight">Pro métier</span>
-                    <span className="text-[10px] text-muted-foreground leading-tight">Électricien, plombier…</span>
+                    <span className="text-xs font-medium leading-tight">{tr("Pro métier", "Trade pro")}</span>
+                    <span className="text-[10px] text-muted-foreground leading-tight">{tr("Électricien, plombier…", "Electrician, plumber…")}</span>
                   </button>
                 </div>
               </div>
@@ -913,7 +916,7 @@ const Auth = () => {
                     onChange={setPassword}
                     show={showPassword}
                     onToggleShow={() => setShowPassword(!showPassword)}
-                    placeholder="Min. 8 car., majuscule, chiffre, spécial"
+                    placeholder={tr("Min. 8 car., majuscule, chiffre, spécial", "Min. 8 chars, uppercase, number, special")}
                     showStrength
                   />
                 </div>
@@ -963,11 +966,11 @@ const Auth = () => {
                     <RadioGroup value={companyType} onValueChange={(v) => setCompanyType(v as CompanyType)} className="flex gap-6">
                       <div className="flex items-center gap-2">
                         <RadioGroupItem value="individuel" id="ent-individuel" />
-                        <Label htmlFor="ent-individuel" className="font-normal cursor-pointer">Travailleur autonome</Label>
+                        <Label htmlFor="ent-individuel" className="font-normal cursor-pointer">{tr("Travailleur autonome", "Self-employed")}</Label>
                       </div>
                       <div className="flex items-center gap-2">
                         <RadioGroupItem value="societe" id="ent-societe" />
-                        <Label htmlFor="ent-societe" className="font-normal cursor-pointer">Société / Compagnie</Label>
+                        <Label htmlFor="ent-societe" className="font-normal cursor-pointer">{tr("Société / Compagnie", "Corporation / Company")}</Label>
                       </div>
                     </RadioGroup>
                   </div>
@@ -975,8 +978,8 @@ const Auth = () => {
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-2">
                     <Building2 className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
                     <div className="text-xs text-blue-700 space-y-1">
-                      <p className="font-medium">Aucun document requis pour vous inscrire.</p>
-                      <p>Vous pourrez ajouter votre <strong>licence RBQ</strong> et votre assurance plus tard depuis votre profil pour demander le badge « Profil approuvé ».</p>
+                      <p className="font-medium">{tr("Aucun document requis pour vous inscrire.", "No documents required to sign up.")}</p>
+                      <p>{tr("Vous pourrez ajouter votre ", "You can add your ")}<strong>{tr("licence RBQ", "RBQ licence")}</strong>{tr(" et votre assurance plus tard depuis votre profil pour demander le badge « Profil approuvé ».", " and insurance later from your profile to request the \"Approved profile\" badge.")}</p>
                     </div>
                   </div>
                 </div>
@@ -993,21 +996,21 @@ const Auth = () => {
                     </Label>
                     <Select value={tradeSpecialty} onValueChange={setTradeSpecialty}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Sélectionnez votre spécialité" />
+                        <SelectValue placeholder={tr("Sélectionnez votre spécialité", "Select your specialty")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="electricien">Électricien (licence CMEQ)</SelectItem>
-                        <SelectItem value="plombier">Plombier / Mécanicien en tuyauterie (licence CMMTQ)</SelectItem>
-                        <SelectItem value="charpentier">Charpentier-menuisier</SelectItem>
-                        <SelectItem value="macon">Maçon / Briqueteur</SelectItem>
-                        <SelectItem value="peintre">Peintre en bâtiment</SelectItem>
-                        <SelectItem value="carreleur">Carreleur / Poseur de revêtements</SelectItem>
-                        <SelectItem value="couvreur">Couvreur</SelectItem>
-                        <SelectItem value="ferblantier">Ferblantier</SelectItem>
-                        <SelectItem value="calorifugeur">Calorifugeur</SelectItem>
-                        <SelectItem value="excavation">Opérateur d'excavation / Terrassier</SelectItem>
-                        <SelectItem value="soudeur">Soudeur</SelectItem>
-                        <SelectItem value="autre">Autre corps de métier CCQ</SelectItem>
+                        <SelectItem value="electricien">{tr("Électricien (licence CMEQ)", "Electrician (CMEQ licence)")}</SelectItem>
+                        <SelectItem value="plombier">{tr("Plombier / Mécanicien en tuyauterie (licence CMMTQ)", "Plumber / Pipe mechanic (CMMTQ licence)")}</SelectItem>
+                        <SelectItem value="charpentier">{tr("Charpentier-menuisier", "Carpenter-joiner")}</SelectItem>
+                        <SelectItem value="macon">{tr("Maçon / Briqueteur", "Mason / Bricklayer")}</SelectItem>
+                        <SelectItem value="peintre">{tr("Peintre en bâtiment", "Building painter")}</SelectItem>
+                        <SelectItem value="carreleur">{tr("Carreleur / Poseur de revêtements", "Tiler / Floor covering installer")}</SelectItem>
+                        <SelectItem value="couvreur">{tr("Couvreur", "Roofer")}</SelectItem>
+                        <SelectItem value="ferblantier">{tr("Ferblantier", "Sheet metal worker")}</SelectItem>
+                        <SelectItem value="calorifugeur">{tr("Calorifugeur", "Insulator (heat and frost)")}</SelectItem>
+                        <SelectItem value="excavation">{tr("Opérateur d'excavation / Terrassier", "Excavation operator / Earthworker")}</SelectItem>
+                        <SelectItem value="soudeur">{tr("Soudeur", "Welder")}</SelectItem>
+                        <SelectItem value="autre">{tr("Autre corps de métier CCQ", "Other CCQ trade")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-muted-foreground">
@@ -1028,11 +1031,11 @@ const Auth = () => {
                     >
                       <div className="flex items-center gap-2">
                         <RadioGroupItem value="individuel" id="trade-individuel" />
-                        <Label htmlFor="trade-individuel" className="font-normal cursor-pointer">Travailleur autonome</Label>
+                        <Label htmlFor="trade-individuel" className="font-normal cursor-pointer">{tr("Travailleur autonome", "Self-employed")}</Label>
                       </div>
                       <div className="flex items-center gap-2">
                         <RadioGroupItem value="societe" id="trade-societe" />
-                        <Label htmlFor="trade-societe" className="font-normal cursor-pointer">Maître (entreprise)</Label>
+                        <Label htmlFor="trade-societe" className="font-normal cursor-pointer">{tr("Maître (entreprise)", "Employer (business)")}</Label>
                       </div>
                     </RadioGroup>
                   </div>
@@ -1040,8 +1043,8 @@ const Auth = () => {
                   <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start gap-2">
                     <HardHat className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
                     <div className="text-xs text-amber-700 space-y-1">
-                      <p className="font-medium">Aucun document requis pour vous inscrire.</p>
-                      <p>Vous pourrez ajouter votre <strong>carte de compétence CCQ</strong> plus tard depuis votre profil pour demander le badge « Profil approuvé ».</p>
+                      <p className="font-medium">{tr("Aucun document requis pour vous inscrire.", "No documents required to sign up.")}</p>
+                      <p>{tr("Vous pourrez ajouter votre ", "You can add your ")}<strong>{tr("carte de compétence CCQ", "CCQ competency card")}</strong>{tr(" plus tard depuis votre profil pour demander le badge « Profil approuvé ».", " later from your profile to request the \"Approved profile\" badge.")}</p>
                     </div>
                   </div>
                 </div>
@@ -1062,13 +1065,13 @@ const Auth = () => {
                   aria-required="true"
                 />
                 <Label htmlFor="accept-legal" className="text-sm font-normal leading-relaxed cursor-pointer">
-                  J’accepte les{' '}
+                  {tr("J’accepte les", "I accept the")}{' '}
                   <a href="/terms-of-service" target="_blank" rel="noreferrer" className="text-primary underline">
-                    conditions d’utilisation
+                    {tr("conditions d’utilisation", "terms of use")}
                   </a>{' '}
-                  et la{' '}
+                  {tr("et la", "and the")}{' '}
                   <a href="/privacy-policy" target="_blank" rel="noreferrer" className="text-primary underline">
-                    politique de confidentialité
+                    {tr("politique de confidentialité", "privacy policy")}
                   </a>.
                 </Label>
               </div>

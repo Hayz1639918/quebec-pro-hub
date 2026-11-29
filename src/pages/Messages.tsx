@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useBilingual } from "@/i18n/useBilingual";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { ArrowLeft } from "lucide-react";
 
 const Messages = () => {
   const { t } = useTranslation();
+  const tr = useBilingual();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [userId, setUserId] = useState<string | null>(null);
@@ -163,7 +165,7 @@ const Messages = () => {
             <div className="lg:hidden mb-2 sm:mb-4">
               <Button variant="ghost" size="sm" onClick={handleBackToList} className="gap-1.5 sm:gap-2 min-h-[44px] touch-target text-sm">
                 <ArrowLeft className="h-4 w-4" />
-                <span>Retour</span>
+                <span>{tr("Retour", "Back")}</span>
               </Button>
             </div>
           )}
@@ -186,7 +188,7 @@ const Messages = () => {
             {/* Placeholder for desktop when no conversation selected */}
             {!selectedConversation && (
               <Card className="hidden lg:flex col-span-2 items-center justify-center text-muted-foreground">
-                <p>Sélectionnez une conversation pour commencer</p>
+                <p>{tr("Sélectionnez une conversation pour commencer", "Select a conversation to start")}</p>
               </Card>
             )}
           </div>

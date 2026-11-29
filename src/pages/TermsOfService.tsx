@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Navigation from '@/components/Navigation';
+import FrenchOnlyNotice from "@/components/FrenchOnlyNotice";
 import Footer from '@/components/Footer';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -57,6 +58,7 @@ export default function TermsOfService() {
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       <Navigation />
       <main className="container mx-auto max-w-4xl px-4 py-12">
+        <FrenchOnlyNotice />
         <header className="mb-10 text-center">
           <h1 className="text-4xl font-bold">Conditions d’utilisation</h1>
           <p className="mt-3 text-muted-foreground">Version du 11 août 2026</p>

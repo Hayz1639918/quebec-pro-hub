@@ -46,7 +46,7 @@
     "badge": "La construction en toute confiance",
     "features": {
       "verified": "Badge distinctif pour les profils approuvés",
-      "payments": "Paiements sécurisés par jalons",
+      "payments": "Demandes vérifiées par téléphone",
       "contracts": "Contrats intelligents avec e-signature"
     },
     "stats": {
@@ -85,7 +85,7 @@
     "list": {
       "security": {
         "title": "Sécurité maximale",
-        "description": "Vérifications RBQ, assurances, permis. Paiements protégés avec système de jalons."
+        "description": "Demandes de propriétaires vérifiées par téléphone et profils d'entrepreneurs avec licence RBQ affichée quand elle est fournie."
       },
       "quality": {
         "title": "Qualité garantie",
@@ -120,19 +120,19 @@
   },
   "how_it_works": {
     "title": "Comment ça fonctionne",
-    "subtitle": "En quatre étapes simples, trouvez l'entrepreneur parfait et gérez votre projet en toute sérénité.",
+    "subtitle": "Quatre étapes simples, du besoin au contrat signé.",
     "steps": {
       "find": {
-        "title": "Trouvez le bon pro",
-        "description": "Recherchez et comparez les entrepreneurs qualifiés selon votre projet, budget et localisation."
+        "title": "Décrivez votre projet",
+        "description": "Quelques informations et votre numéro de téléphone, vérifié par texto. Aucun compte à créer."
       },
       "sign": {
-        "title": "Signez en ligne",
-        "description": "Créez un contrat intelligent avec jalons de paiement et e-signature sécurisée."
+        "title": "Recevez jusqu'à 3 soumissions",
+        "description": "Votre demande est envoyée à 3 entrepreneurs de votre région au maximum, pas à des dizaines."
       },
       "pay": {
-        "title": "Paiements sécurisés",
-        "description": "Payez par étapes selon l'avancement du projet. Vos fonds sont protégés jusqu'à validation."
+        "title": "Signez en ligne",
+        "description": "Comparez, choisissez et signez le contrat en ligne. Le paiement se fait directement avec l'entrepreneur."
       },
       "review": {
         "title": "Évaluez la qualité",
@@ -148,24 +148,24 @@
       "button": "Créer un projet gratuitement",
       "benefits": {
         "commitment": "Sans engagement",
-        "response": "Réponses sous 24h",
+        "response": "3 entrepreneurs maximum",
         "free": "100% gratuit"
       },
       "eyebrow": "Pour les clients"
     },
     "contractor": {
       "title": "Vous êtes entrepreneur ?",
-      "description": "Rejoignez BâtirNet et accédez à des milliers de projets qualifiés. Développez votre activité avec des outils professionnels.",
+      "description": "Inscription gratuite. Recevez des demandes vérifiées de votre région et payez seulement 3 % du contrat signé (300 $ maximum).",
       "button": "Devenir partenaire",
       "benefits": {
-        "trial": "Essai gratuit 30 jours",
-        "payments": "Paiements sécurisés"
+        "trial": "Inscription gratuite",
+        "payments": "3 % au contrat signé, max 300 $"
       },
       "eyebrow": "Pour les professionnels"
     },
     "eyebrow": "Rejoindre BâtirNet",
     "heading": "Commencez votre prochain projet",
-    "subheading": "Rejoignez des milliers de clients et de professionnels qui font confiance à BâtirNet."
+    "subheading": "Des demandes vérifiées pour les entrepreneurs, des soumissions sérieuses pour les propriétaires."
   },
   "auth": {
     "title": "Bienvenue sur BâtirNet",
@@ -526,7 +526,16 @@
       "validated_on": "Validé le {{date}}",
       "milestone_paid": "Payé",
       "milestone_requested": "Demandé",
-      "milestone_pending": "En attente"
+      "milestone_pending": "En attente",
+      "official_title": "Factures de vos entrepreneurs",
+      "official_description": "Chaque étape de paiement approuvée génère une facture au nom de l'entrepreneur, avec la TPS et la TVQ séparées.",
+      "official_empty": "Aucune facture pour l'instant. Une facture apparaît dès que vous approuvez une étape de paiement.",
+      "official_error": "Impossible de charger vos factures.",
+      "loading": "Chargement",
+      "contractor_fallback": "Entrepreneur",
+      "no_tax": "Sans taxes (entrepreneur non inscrit)",
+      "invoice_paid": "Payée",
+      "invoice_pending": "À payer"
     },
     "proposals_list": {
       "status_pending": "En attente",
@@ -981,7 +990,8 @@
     "error_conversation": "Erreur lors de l'ouverture de la conversation",
     "success_submitted": "Proposition envoyée avec succès !",
     "not_found": "Projet introuvable",
-    "not_found_desc": "Ce projet n'existe pas ou a été supprimé."
+    "not_found_desc": "Ce projet n'existe pas ou a été supprimé.",
+    "anonymous_client": "Propriétaire à {{city}}"
   },
   "pro_kpis": {
     "title": "Mes KPIs",
@@ -1417,9 +1427,190 @@
   },
   "trust_band": {
     "title": "Une plateforme conçue pour la confiance",
-    "subtitle": "Chaque entrepreneur est vérifié, chaque paiement est protégé, chaque contrat est encadré.",
+    "subtitle": "Des demandes vérifiées par téléphone, des profils clairs et des contrats signés en ligne.",
     "rbq": "Licences RBQ vérifiées",
     "pros": "Entrepreneurs qualifiés",
-    "payments": "Paiements sécurisés par jalons"
+    "payments": "Demandes vérifiées par téléphone"
+  },
+  "quick_request": {
+    "title": "Décrivez vos travaux",
+    "subtitle": "Deux minutes, sans mot de passe. Nous envoyons votre demande à des entrepreneurs de votre région.",
+    "promise_three": "3 entrepreneurs au maximum",
+    "promise_private": "Coordonnées partagées avec eux seulement",
+    "promise_free": "Gratuit et sans engagement",
+    "pro_account": "Vous êtes connecté avec un compte entrepreneur. Pour déposer une demande, déconnectez-vous ou utilisez un compte propriétaire.",
+    "fields": {
+      "category": "Type de travaux",
+      "category_placeholder": "Choisissez un type de travaux",
+      "description": "Décrivez les travaux",
+      "description_placeholder": "Ex. : remplacer la baignoire par une douche en céramique, salle de bain d'environ 6 m², début souhaité au printemps.",
+      "city": "Ville des travaux",
+      "region": "Région",
+      "region_placeholder": "Choisissez une région",
+      "budget": "Budget approximatif",
+      "budget_placeholder": "Choisissez une fourchette (facultatif)",
+      "photos": "Photos ou plans (facultatif)",
+      "photos_hint": "Ajouter jusqu'à {{max}} fichiers (JPG, PNG, PDF, 5 Mo max)",
+      "name": "Votre nom",
+      "phone": "Votre cellulaire"
+    },
+    "budgets": {
+      "0-5000": "Moins de 5 000 $",
+      "5000-15000": "5 000 $ à 15 000 $",
+      "15000-50000": "15 000 $ à 50 000 $",
+      "50000+": "Plus de 50 000 $",
+      "unknown": "Je ne sais pas encore"
+    },
+    "phone_help": "Nous vous envoyons un code par texto pour confirmer votre demande.",
+    "phone_verified": "Numéro déjà vérifié.",
+    "submit": "Recevoir mon code par texto",
+    "submit_verified": "Envoyer ma demande",
+    "legal_prefix": "En envoyant votre demande, vous acceptez les",
+    "terms": "conditions d'utilisation",
+    "and": "et la",
+    "privacy": "politique de confidentialité",
+    "remove_file": "Retirer {{name}}",
+    "code_title": "Entrez le code reçu par texto",
+    "code_description": "Nous avons envoyé un code au {{phone}}.",
+    "code_label": "Code de vérification",
+    "code_submit": "Confirmer et envoyer ma demande",
+    "code_back": "Modifier ma demande",
+    "code_resend": "Renvoyer le code",
+    "code_sent": "Code envoyé au {{phone}}",
+    "done_title": "Votre demande est envoyée",
+    "done_matched_one": "Elle a été transmise à {{count}} entrepreneur de votre région. Il vous contactera directement.",
+    "done_matched_other": "Elle a été transmise à {{count}} entrepreneurs de votre région. Ils vous contacteront directement.",
+    "done_unmatched": "Nous cherchons les entrepreneurs qui conviennent à votre projet. Vous serez avisé dès qu'ils l'auront reçue.",
+    "done_follow": "Suivre ma demande",
+    "done_dashboard": "Mon tableau de bord",
+    "errors": {
+      "category": "Choisissez le type de travaux.",
+      "description": "Décrivez vos travaux en au moins 20 caractères.",
+      "city": "Indiquez la ville des travaux.",
+      "region": "Choisissez la région.",
+      "name": "Indiquez votre nom.",
+      "phone": "Entrez un numéro canadien à 10 chiffres.",
+      "file": "{{name}} n'est pas accepté (format ou taille).",
+      "sms_title": "Le texto n'a pas pu être envoyé",
+      "sms_description": "Vérifiez le numéro et réessayez dans une minute.",
+      "code": "Code invalide ou expiré. Réessayez.",
+      "create": "La demande n'a pas pu être enregistrée. Réessayez."
+    }
+  },
+  "nav_links": {
+    "find_pro": "Trouver un professionnel",
+    "post_request": "Déposer une demande",
+    "how_it_works": "Comment ça fonctionne",
+    "for_contractors": "Pour les entrepreneurs",
+    "about": "À propos",
+    "contractors": "Entrepreneurs",
+    "trades": "Professionnels",
+    "received_requests": "Demandes reçues"
+  },
+  "pro_billing": {
+    "tab": "Facturation",
+    "title": "Facturation BâtirNet",
+    "subtitle": "Inscription gratuite. Vous payez seulement quand un contrat est signé.",
+    "loading": "Chargement",
+    "back": "Retour au tableau de bord",
+    "model_title": "Comment ça fonctionne",
+    "model": {
+      "free_signup": "Inscription et profil gratuits, sans abonnement.",
+      "three_max": "Chaque demande est envoyée à 3 entrepreneurs au maximum, avec le téléphone vérifié du propriétaire.",
+      "commission": "Quand le contrat est signé par les deux parties, BâtirNet facture 3 % du montant avant taxes.",
+      "cap": "La commission ne dépasse jamais 300 $ par contrat.",
+      "no_win_no_fee": "Pas de contrat signé, rien à payer."
+    },
+    "commissions_title": "Mes commissions",
+    "total_due": "À payer : {{amount}}",
+    "empty": "Aucun contrat signé pour l'instant.",
+    "line": "Contrat de {{contract}} signé le {{date}}",
+    "view_contract": "Voir le contrat",
+    "status": {
+      "due": "À payer",
+      "invoiced": "Facturée",
+      "paid": "Payée",
+      "waived": "Annulée"
+    },
+    "summary_title": "Gratuit, 3 % au contrat signé (300 $ max)",
+    "summary": "Aucun abonnement. Vous payez seulement les contrats signés grâce à BâtirNet.",
+    "open": "Voir ma facturation"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "La construction, mieux organisée",
+      "title": "Trouvez le bon professionnel pour votre projet",
+      "subtitle": "Décrivez vos travaux en 2 minutes : jusqu'à 3 entrepreneurs de votre région reçoivent votre demande et vous contactent. C'est gratuit pour vous.",
+      "cta_request": "Déposer une demande",
+      "cta_find": "Trouver un professionnel",
+      "badge_verified": "Demandes vérifiées par SMS",
+      "badge_three": "3 entrepreneurs maximum",
+      "everywhere": "Partout au Québec",
+      "everywhere_sub": "Recherchez par service et région",
+      "search_what": "Que voulez-vous réaliser ?",
+      "search_what_aria": "Type de projet",
+      "search_what_placeholder": "Choisir un type de projet",
+      "search_where": "Où ?",
+      "search_where_aria": "Ville ou région",
+      "search_where_placeholder": "Ville ou région",
+      "search_submit": "Rechercher",
+      "image_alt": "Équipe de construction sur un chantier au Québec"
+    },
+    "inspiration": {
+      "eyebrow": "Inspiration",
+      "title": "Des projets concrets, une demande plus simple",
+      "subtitle": "Quelques types de travaux pour lesquels vous pouvez recevoir des soumissions sur BâtirNet.",
+      "see_pros": "Voir les entrepreneurs",
+      "start": "Déposer une demande",
+      "items": {
+        "house": {
+          "title": "Construction résidentielle",
+          "subtitle": "Planifier une maison ou un agrandissement"
+        },
+        "renovation": {
+          "title": "Rénovation intérieure",
+          "subtitle": "Transformer une cuisine, une salle de bain ou un espace de vie"
+        },
+        "commercial": {
+          "title": "Projet commercial",
+          "subtitle": "Trouver les bons intervenants pour un espace professionnel"
+        }
+      }
+    },
+    "paths": {
+      "eyebrow": "Deux parcours, un même espace",
+      "title": "BâtirNet accompagne les deux côtés du projet",
+      "client": {
+        "eyebrow": "Pour les propriétaires",
+        "title": "Du besoin au bon professionnel, sans perdre le fil",
+        "description": "Décrivez votre projet, recevez jusqu'à 3 soumissions d'entrepreneurs de votre région et gardez les échanges, le contrat et les factures au même endroit.",
+        "alt": "Projet résidentiel en construction",
+        "action": "Déposer une demande",
+        "points": [
+          "Gratuit pour vous",
+          "3 entrepreneurs maximum",
+          "Contrat et factures"
+        ]
+      },
+      "pro": {
+        "eyebrow": "Pour les entrepreneurs",
+        "title": "Des demandes vérifiées, sans abonnement",
+        "description": "Inscription gratuite. Vous recevez des demandes de votre région, partagées avec 2 autres entrepreneurs au plus. Vous payez 3 % seulement si le contrat est signé (300 $ maximum).",
+        "alt": "Professionnel de la construction sur un chantier",
+        "action": "Créer mon profil gratuit",
+        "points": [
+          "Inscription gratuite",
+          "Demandes près de chez vous",
+          "3 % si contrat signé"
+        ]
+      }
+    },
+    "how_eyebrow": "Comment ça marche",
+    "footer_location": "Québec, Canada",
+    "footer_tagline2": "Plateforme de mise en relation pour vos projets"
+  },
+  "resource_page": {
+    "next_step": "Prochaine étape",
+    "continue": "Continuez directement dans BâtirNet."
   }
 }

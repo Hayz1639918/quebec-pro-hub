@@ -14,14 +14,14 @@ const CTA = () => {
         {/* Section header — centered editorial */}
         <div className="text-center mb-10 sm:mb-14 max-w-2xl mx-auto">
           <span className="font-mono text-[11px] text-foreground/30 uppercase tracking-[0.15em] block mb-4">
-            Rejoindre BâtirNet
+            {t("cta.eyebrow")}
           </span>
           <h2 className="font-display text-foreground leading-[1.02] mb-4">
-            Commencez votre prochain projet.
+            {t("cta.heading")}
           </h2>
           <div className="h-px w-16 bg-foreground/12 mx-auto mb-4" />
           <p className="font-body text-lg text-foreground/40 leading-relaxed">
-            Rejoignez des milliers de clients et professionnels qui font confiance à BâtirNet.
+            {t("cta.subheading")}
           </p>
         </div>
 
@@ -33,7 +33,7 @@ const CTA = () => {
 
             <div className="relative">
               <span className="font-mono text-[10px] text-white/60 uppercase tracking-[0.1em] block mb-8">
-                Pour les clients
+                {t("cta.client.eyebrow")}
               </span>
 
               <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl text-white/90 mb-4 leading-tight">
@@ -45,7 +45,7 @@ const CTA = () => {
 
               <button
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3 font-ui font-medium text-sm px-8 py-3.5 bg-white text-foreground hover:bg-slate-50 transition-all duration-300 rounded-full group/btn shadow-[0_0_32px_-8px_hsl(var(--primary)/0.4)]"
-                onClick={() => navigate("/auth?mode=signup")}
+                onClick={() => navigate("/dashboard/new-project")}
               >
                 {t("cta.client.button")}
                 <ArrowRight className="h-4 w-4 group-hover/btn:translate-x-1 transition-transform" />
@@ -70,7 +70,7 @@ const CTA = () => {
 
             <div className="relative">
               <span className="font-mono text-[10px] text-foreground/20 uppercase tracking-[0.1em] block mb-8">
-                Pour les professionnels
+                {t("cta.contractor.eyebrow")}
               </span>
 
               <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl text-foreground mb-4 leading-tight">

@@ -35,6 +35,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { HOME_REGIONS, HOME_SERVICES, findHomeOption } from "@/data/home-search";
+import { SERVICE_CATEGORIES, catalogLabel } from "@/data/service-catalog";
+import { pickLanguage, useBilingual } from "@/i18n/useBilingual";
 
 const InteractiveMap = lazy(() => import("@/components/map/InteractiveMap"));
 
@@ -65,16 +67,17 @@ type Professional = {
   created_at: string;
 };
 
-const availabilityLabel = (status: Professional["availability_status"]) => {
-  if (status === "available") return "Disponible";
-  if (status === "busy") return "Occupé";
-  if (status === "unavailable") return "Indisponible";
-  return "Disponibilité à confirmer";
+const availabilityLabel = (status: Professional["availability_status"], language: string) => {
+  if (status === "available") return pickLanguage(language, "Disponible", "Available");
+  if (status === "busy") return pickLanguage(language, "Occupé", "Busy");
+  if (status === "unavailable") return pickLanguage(language, "Indisponible", "Unavailable");
+  return pickLanguage(language, "Disponibilité à confirmer", "Availability to confirm");
 };
 
 const ProfessionalsDirectory = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const tr = useBilingual();
   const [searchParams] = useSearchParams();
   const typeFilter = searchParams.get("type") as ProfessionalType;
 
@@ -249,14 +252,14 @@ const ProfessionalsDirectory = () => {
   };
 
   const pageTitle = typeFilter === "entrepreneur"
-    ? "Trouver un entrepreneur"
+    ? tr("Trouver un entrepreneur", "Find a general contractor")
     : typeFilter === "trade_professional"
-      ? "Trouver un professionnel métier"
-      : "Trouvez le professionnel qui correspond à votre projet";
+      ? tr("Trouver un professionnel métier", "Find a trade professional")
+      : tr("Trouvez le professionnel qui correspond à votre projet", "Find the contractor that fits your project");
 
   const pageSubtitle = typeFilter === "trade_professional"
-    ? "Parcourez les spécialités, les secteurs desservis et les profils disponibles pour votre projet."
-    : "Comparez les services, l'expérience, la disponibilité et les avis affichés sur les profils BâtirNet.";
+    ? tr("Parcourez les spécialités, les secteurs desservis et les profils disponibles pour votre projet.", "Browse specialties, service areas and available profiles for your project.")
+    : tr("Comparez les services, l'expérience, la disponibilité et les avis affichés sur les profils BâtirNet.", "Compare services, experience, availability and reviews on BâtirNet profiles.");
 
   return (
     <div className="min-h-screen bg-[#f7f9fc] flex flex-col">
@@ -267,7 +270,7 @@ const ProfessionalsDirectory = () => {
             <div className="grid lg:grid-cols-[1fr_auto] gap-8 items-end">
               <div className="max-w-3xl bn-reveal">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white border border-primary/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-primary/70 shadow-sm">
-                  <BriefcaseBusiness className="h-4 w-4" /> Répertoire BâtirNet
+                  <BriefcaseBusiness className="h-4 w-4" /> {tr("Répertoire BâtirNet", "BâtirNet directory")}
                 </div>
                 <h1 className="mt-5 font-ui text-3xl sm:text-5xl font-bold tracking-tight text-primary leading-tight">{pageTitle}</h1>
                 <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">{pageSubtitle}</p>
@@ -276,11 +279,11 @@ const ProfessionalsDirectory = () => {
               <div className="grid grid-cols-2 gap-3 min-w-[250px] bn-reveal bn-delay-2">
                 <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-sm">
                   <p className="text-2xl font-bold text-primary">{professionals.length}</p>
-                  <p className="text-xs text-slate-500 mt-1">Profils affichés</p>
+                  <p className="text-xs text-slate-500 mt-1">{tr("Profils affichés", "Profiles shown")}</p>
                 </div>
                 <div className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-sm">
                   <p className="text-2xl font-bold text-primary">{rating === null ? "—" : rating.toFixed(1)}</p>
-                  <p className="text-xs text-slate-500 mt-1">Note moyenne</p>
+                  <p className="text-xs text-slate-500 mt-1">{tr("Note moyenne", "Average rating")}</p>
                 </div>
               </div>
             </div>
@@ -293,51 +296,51 @@ const ProfessionalsDirectory = () => {
               <div className="grid md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_.85fr_auto] gap-3">
                 <div className="relative">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, entreprise, service ou ville" className="h-11 pl-10 rounded-xl bg-white" />
+                  <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr("Nom, entreprise, service ou ville", "Name, company, service or city")} className="h-11 pl-10 rounded-xl bg-white" />
                 </div>
                 <Select value={service} onValueChange={setService}>
-                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="Service" /></SelectTrigger>
+                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder={tr("Service", "Service")} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Tous les services</SelectItem>
-                    {HOME_SERVICES.map((item) => <SelectItem key={item.slug} value={item.slug}>{item.label}</SelectItem>)}
+                    <SelectItem value="all">{tr("Tous les services", "All services")}</SelectItem>
+                    {HOME_SERVICES.map((item) => <SelectItem key={item.slug} value={item.slug}>{catalogLabel(SERVICE_CATEGORIES, item.label, i18n.language)}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Select value={region} onValueChange={setRegion}>
-                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="Région" /></SelectTrigger>
+                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder={tr("Région", "Region")} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Toutes les régions</SelectItem>
+                    <SelectItem value="all">{tr("Toutes les régions", "All regions")}</SelectItem>
                     {HOME_REGIONS.map((item) => <SelectItem key={item.slug} value={item.slug}>{item.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Select value={availability} onValueChange={setAvailability}>
-                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="Disponibilité" /></SelectTrigger>
+                  <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder={tr("Disponibilité", "Availability")} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Toute disponibilité</SelectItem>
-                    <SelectItem value="available">Disponible</SelectItem>
-                    <SelectItem value="busy">Occupé</SelectItem>
-                    <SelectItem value="unavailable">Indisponible</SelectItem>
+                    <SelectItem value="all">{tr("Toute disponibilité", "Any availability")}</SelectItem>
+                    <SelectItem value="available">{tr("Disponible", "Available")}</SelectItem>
+                    <SelectItem value="busy">{tr("Occupé", "Busy")}</SelectItem>
+                    <SelectItem value="unavailable">{tr("Indisponible", "Unavailable")}</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button variant="ghost" onClick={resetFilters} className="h-11 rounded-xl text-primary"><SlidersHorizontal className="h-4 w-4 mr-2" />Réinitialiser</Button>
+                <Button variant="ghost" onClick={resetFilters} className="h-11 rounded-xl text-primary"><SlidersHorizontal className="h-4 w-4 mr-2" />{tr("Réinitialiser", "Reset")}</Button>
               </div>
             </CardContent>
           </Card>
 
           <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-sm text-slate-600"><span className="font-semibold text-primary">{filtered.length}</span> résultat{filtered.length > 1 ? "s" : ""}</p>
+            <p className="text-sm text-slate-600"><span className="font-semibold text-primary">{filtered.length}</span> {tr(filtered.length > 1 ? "résultats" : "résultat", filtered.length > 1 ? "results" : "result")}</p>
             <div className="flex flex-wrap items-center gap-2">
               <Select value={sort} onValueChange={setSort}>
                 <SelectTrigger className="w-[190px] h-9 rounded-lg bg-white"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="recent">Plus récents</SelectItem>
-                  <SelectItem value="rating">Mieux notés</SelectItem>
-                  <SelectItem value="experience">Plus d'expérience</SelectItem>
-                  <SelectItem value="name">Nom</SelectItem>
+                  <SelectItem value="recent">{tr("Plus récents", "Most recent")}</SelectItem>
+                  <SelectItem value="rating">{tr("Mieux notés", "Top rated")}</SelectItem>
+                  <SelectItem value="experience">{tr("Plus d'expérience", "Most experience")}</SelectItem>
+                  <SelectItem value="name">{tr("Nom", "Name")}</SelectItem>
                 </SelectContent>
               </Select>
               <div className="flex rounded-lg border border-slate-200 bg-white p-1">
-                <Button size="sm" variant={!showMap ? "default" : "ghost"} onClick={() => setShowMap(false)} className="h-7 px-2.5"><List className="h-3.5 w-3.5 mr-1.5" />Liste</Button>
-                <Button size="sm" variant={showMap ? "default" : "ghost"} onClick={() => setShowMap(true)} className="h-7 px-2.5"><Map className="h-3.5 w-3.5 mr-1.5" />Carte</Button>
+                <Button size="sm" variant={!showMap ? "default" : "ghost"} onClick={() => setShowMap(false)} className="h-7 px-2.5"><List className="h-3.5 w-3.5 mr-1.5" />{tr("Liste", "List")}</Button>
+                <Button size="sm" variant={showMap ? "default" : "ghost"} onClick={() => setShowMap(true)} className="h-7 px-2.5"><Map className="h-3.5 w-3.5 mr-1.5" />{tr("Carte", "Map")}</Button>
               </div>
             </div>
           </div>
@@ -349,8 +352,8 @@ const ProfessionalsDirectory = () => {
           ) : loadError ? (
             <div className="mt-6 bn-surface text-center py-12">
               <CircleHelpFallback />
-              <h2 className="font-semibold text-primary">Impossible de charger le répertoire pour le moment</h2>
-              <p className="text-sm text-slate-600 mt-2">Réessayez dans quelques instants.</p>
+              <h2 className="font-semibold text-primary">{tr("Impossible de charger le répertoire pour le moment", "Unable to load the directory right now")}</h2>
+              <p className="text-sm text-slate-600 mt-2">{tr("Réessayez dans quelques instants.", "Please try again in a moment.")}</p>
             </div>
           ) : showMap ? (
             <div className="mt-6 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-sm">
@@ -382,9 +385,9 @@ const ProfessionalsDirectory = () => {
           ) : filtered.length === 0 ? (
             <div className="mt-6 bn-surface text-center py-12">
               <Search className="h-9 w-9 text-primary/35 mx-auto mb-3" />
-              <h2 className="font-semibold text-primary">Aucun profil ne correspond à ces filtres</h2>
-              <p className="text-sm text-slate-600 mt-2">Essayez une autre région, un autre service ou réinitialisez les filtres.</p>
-              <Button variant="outline" onClick={resetFilters} className="mt-5 rounded-full">Réinitialiser</Button>
+              <h2 className="font-semibold text-primary">{tr("Aucun profil ne correspond à ces filtres", "No profile matches these filters")}</h2>
+              <p className="text-sm text-slate-600 mt-2">{tr("Essayez une autre région, un autre service ou réinitialisez les filtres.", "Try another region or service, or reset the filters.")}</p>
+              <Button variant="outline" onClick={resetFilters} className="mt-5 rounded-full">{tr("Réinitialiser", "Reset")}</Button>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5 mt-6">
@@ -419,36 +422,36 @@ const ProfessionalsDirectory = () => {
                       </div>
 
                       <div className="mt-5 flex flex-wrap gap-2">
-                        {services.length ? services.map((item) => <Badge key={item} variant="secondary" className="rounded-full font-medium">{item}</Badge>) : <Badge variant="secondary" className="rounded-full">Services à consulter sur le profil</Badge>}
+                        {services.length ? services.map((item) => <Badge key={item} variant="secondary" className="rounded-full font-medium">{item}</Badge>) : <Badge variant="secondary" className="rounded-full">{tr("Services à consulter sur le profil", "See services on the profile")}</Badge>}
                       </div>
 
                       {pro.bio && <p className="mt-4 text-sm text-slate-600 leading-relaxed line-clamp-3">{pro.bio}</p>}
 
                       <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs">
                         <div className="rounded-xl bg-slate-50 p-3">
-                          <div className="flex items-center gap-1.5 text-slate-500"><Star className="h-3.5 w-3.5" />Avis</div>
-                          <p className="mt-1 font-semibold text-primary">{Number(pro.total_reviews || 0) > 0 ? `${Number(pro.average_rating || 0).toFixed(1)} / 5 · ${pro.total_reviews}` : "Aucun avis"}</p>
+                          <div className="flex items-center gap-1.5 text-slate-500"><Star className="h-3.5 w-3.5" />{tr("Avis", "Reviews")}</div>
+                          <p className="mt-1 font-semibold text-primary">{Number(pro.total_reviews || 0) > 0 ? `${Number(pro.average_rating || 0).toFixed(1)} / 5 · ${pro.total_reviews}` : tr("Aucun avis", "No reviews")}</p>
                         </div>
                         <div className="rounded-xl bg-slate-50 p-3">
-                          <div className="flex items-center gap-1.5 text-slate-500"><CalendarClock className="h-3.5 w-3.5" />Disponibilité</div>
-                          <p className="mt-1 font-semibold text-primary">{availabilityLabel(pro.availability_status)}</p>
+                          <div className="flex items-center gap-1.5 text-slate-500"><CalendarClock className="h-3.5 w-3.5" />{tr("Disponibilité", "Availability")}</div>
+                          <p className="mt-1 font-semibold text-primary">{availabilityLabel(pro.availability_status, i18n.language)}</p>
                         </div>
                         <div className="rounded-xl bg-slate-50 p-3">
-                          <div className="flex items-center gap-1.5 text-slate-500"><BriefcaseBusiness className="h-3.5 w-3.5" />Expérience</div>
-                          <p className="mt-1 font-semibold text-primary">{pro.years_experience ? `${pro.years_experience} an${pro.years_experience > 1 ? "s" : ""}` : "À consulter"}</p>
+                          <div className="flex items-center gap-1.5 text-slate-500"><BriefcaseBusiness className="h-3.5 w-3.5" />{tr("Expérience", "Experience")}</div>
+                          <p className="mt-1 font-semibold text-primary">{pro.years_experience ? tr(`${pro.years_experience} an${pro.years_experience > 1 ? "s" : ""}`, `${pro.years_experience} yr${pro.years_experience > 1 ? "s" : ""}`) : tr("À consulter", "See profile")}</p>
                         </div>
                         <div className="rounded-xl bg-slate-50 p-3">
-                          <div className="flex items-center gap-1.5 text-slate-500"><Clock3 className="h-3.5 w-3.5" />Réponse</div>
-                          <p className="mt-1 font-semibold text-primary">{pro.response_time_hours ? `~ ${pro.response_time_hours} h` : "À confirmer"}</p>
+                          <div className="flex items-center gap-1.5 text-slate-500"><Clock3 className="h-3.5 w-3.5" />{tr("Réponse", "Response")}</div>
+                          <p className="mt-1 font-semibold text-primary">{pro.response_time_hours ? `~ ${pro.response_time_hours} h` : tr("À confirmer", "To confirm")}</p>
                         </div>
                       </div>
                     </div>
 
                     <div className="border-t border-slate-100 p-4 flex items-center gap-2 bg-slate-50/55">
-                      <Button variant="outline" className="flex-1 rounded-full bg-white" onClick={() => navigate(`/professional/${pro.id}`)}>Voir le profil</Button>
-                      <Button className="flex-1 rounded-full" onClick={() => void startConversation(pro.id)}><MessageSquare className="h-4 w-4 mr-2" />Message</Button>
+                      <Button variant="outline" className="flex-1 rounded-full bg-white" onClick={() => navigate(`/professional/${pro.id}`)}>{tr("Voir le profil", "View profile")}</Button>
+                      <Button className="flex-1 rounded-full" onClick={() => void startConversation(pro.id)}><MessageSquare className="h-4 w-4 mr-2" />{tr("Message", "Message")}</Button>
                       {userType === "client" && (
-                        <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setInviteTarget({ id: pro.id, name: pro.company_name || pro.full_name })} title="Inviter à un projet">
+                        <Button variant="ghost" size="icon" className="rounded-full" onClick={() => setInviteTarget({ id: pro.id, name: pro.company_name || pro.full_name })} title={tr("Inviter à un projet", "Invite to a project")}>
                           <ArrowRight className="h-4 w-4" />
                         </Button>
                       )}

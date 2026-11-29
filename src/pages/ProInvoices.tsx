@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { useBilingual } from "@/i18n/useBilingual";
+import { invoiceTaxLines, NO_TAX_NOTICE } from "@/lib/quebec-tax";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { pdf } from "@react-pdf/renderer";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import LoadError from "@/components/LoadError";
@@ -25,8 +27,9 @@ import {
   Loader2,
 } from "lucide-react";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
-import { InvoicePDF, type InvoiceData } from "@/components/InvoicePDF";
+import { fr, enUS } from "date-fns/locale";
+import { type InvoiceData } from "@/components/InvoicePDF";
+import { downloadInvoicePdf } from "@/lib/invoice-download";
 
 // US-063 — Factures auto-générées
 
@@ -37,12 +40,15 @@ interface Invoice extends InvoiceData {
 }
 
 const statusConfig = {
-  paid:    { label: "Payée",      color: "bg-green-100 text-green-700 border-green-200" },
-  pending: { label: "En attente", color: "bg-amber-100 text-amber-700 border-amber-200" },
-  overdue: { label: "En retard",  color: "bg-red-100 text-red-700 border-red-200" },
+  paid:    { label: "Payée", labelEn: "Paid", color: "bg-green-100 text-green-700 border-green-200" },
+  pending: { label: "En attente", labelEn: "Pending", color: "bg-amber-100 text-amber-700 border-amber-200" },
+  overdue: { label: "En retard", labelEn: "Overdue", color: "bg-red-100 text-red-700 border-red-200" },
 };
 
 const ProInvoices = () => {
+  const { i18n } = useTranslation();
+  const dateLocale = i18n.language.startsWith('en') ? enUS : fr;
+  const tr = useBilingual();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [contractorName, setContractorName] = useState("");
@@ -100,16 +106,10 @@ const ProInvoices = () => {
   const handleDownload = async (inv: Invoice) => {
     setDownloading(inv.id);
     try {
-      const blob = await pdf(<InvoicePDF invoice={inv} contractorName={contractorName} />).toBlob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${inv.invoice_number}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadInvoicePdf(inv, contractorName);
     } catch (e) {
       console.error("PDF generation failed", e);
-      toast({ variant: "destructive", title: "Erreur", description: "Impossible de générer le PDF" });
+      toast({ variant: "destructive", title: tr("Erreur", "Error"), description: tr("Impossible de générer le PDF", "Unable to generate the PDF") });
     } finally {
       setDownloading(null);
     }
@@ -135,7 +135,7 @@ const ProInvoices = () => {
       <div className="min-h-screen flex flex-col">
         <Navigation />
         <main className="container mx-auto px-4 pt-24 pb-12 flex-1">
-          <LoadError message="Impossible de charger vos factures. Vos données sont temporairement indisponibles."
+          <LoadError message={tr("Impossible de charger vos factures. Vos données sont temporairement indisponibles.", "Unable to load your invoices. Your data is temporarily unavailable.")}
             onRetry={loadPage} />
         </main>
         <Footer />
@@ -158,9 +158,9 @@ const ProInvoices = () => {
           <div>
             <h1 className="text-2xl font-bold flex items-center gap-2">
               <FileText className="h-6 w-6 text-primary" />
-              Mes factures
+              {tr("Mes factures", "My invoices")}
             </h1>
-            <p className="text-muted-foreground mt-1">Factures générées automatiquement pour chaque jalon</p>
+            <p className="text-muted-foreground mt-1">{tr("Factures générées automatiquement pour chaque jalon", "Invoices generated automatically for each milestone")}</p>
           </div>
         </div>
 
@@ -170,7 +170,7 @@ const ProInvoices = () => {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-1">
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <p className="text-sm text-green-700">Total facturé & payé</p>
+                <p className="text-sm text-green-700">{tr("Total facturé & payé", "Total invoiced & paid")}</p>
               </div>
               <p className="text-xl font-bold text-green-900">
                 {totalPaid.toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}
@@ -181,7 +181,7 @@ const ProInvoices = () => {
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Clock className="h-4 w-4 text-amber-600" />
-                <p className="text-sm text-amber-700">En attente de paiement</p>
+                <p className="text-sm text-amber-700">{tr("En attente de paiement", "Awaiting payment")}</p>
               </div>
               <p className="text-xl font-bold text-amber-900">
                 {totalPending.toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}
@@ -195,7 +195,7 @@ const ProInvoices = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             className="pl-9"
-            placeholder="Rechercher par numéro, projet ou client..."
+            placeholder={tr("Rechercher par numéro, projet ou client...", "Search by number, project or client...")}
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -207,8 +207,8 @@ const ProInvoices = () => {
             <Card>
               <CardContent className="py-10 text-center text-muted-foreground">
                 {invoices.length === 0
-                  ? "Aucune facture pour l'instant. Les factures sont générées automatiquement lors de la création d'un paiement."
-                  : "Aucun résultat pour cette recherche."}
+                  ? tr("Aucune facture pour l'instant. Une facture est créée automatiquement quand le client approuve une étape de paiement.", "No invoices yet. Invoices are generated automatically when the client approves a payment milestone.")
+                  : tr("Aucun résultat pour cette recherche.", "No results for this search.")}
               </CardContent>
             </Card>
           )}
@@ -219,25 +219,25 @@ const ProInvoices = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="font-mono text-sm font-semibold text-primary">{inv.invoice_number}</span>
-                      <Badge className={statusConfig[inv.status].color}>{statusConfig[inv.status].label}</Badge>
+                      <Badge className={statusConfig[inv.status].color}>{tr(statusConfig[inv.status].label, statusConfig[inv.status].labelEn)}</Badge>
                     </div>
                     <p className="font-medium">{inv.milestone}</p>
                     <p className="text-sm text-muted-foreground">{inv.project_title} · {inv.client_name}</p>
                     <div className="flex items-center gap-4 text-xs text-muted-foreground mt-1 flex-wrap">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        Émise le {format(new Date(inv.issued_at), "dd MMM yyyy", { locale: fr })}
+                        {tr("Émise le", "Issued")} {format(new Date(inv.issued_at), "dd MMM yyyy", { locale: dateLocale })}
                       </span>
                       {inv.due_at && (
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          Échéance : {format(new Date(inv.due_at), "dd MMM yyyy", { locale: fr })}
+                          {tr("Échéance :", "Due:")} {format(new Date(inv.due_at), "dd MMM yyyy", { locale: dateLocale })}
                         </span>
                       )}
                       {inv.paid_at && (
                         <span className="text-green-600 flex items-center gap-1">
                           <CheckCircle2 className="h-3 w-3" />
-                          Payée le {format(new Date(inv.paid_at), "dd MMM yyyy", { locale: fr })}
+                          {tr("Payée le", "Paid")} {format(new Date(inv.paid_at), "dd MMM yyyy", { locale: dateLocale })}
                         </span>
                       )}
                     </div>
@@ -246,13 +246,13 @@ const ProInvoices = () => {
                     <p className="text-xl font-bold">
                       {Number(inv.total).toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}
                     </p>
-                    <p className="text-xs text-muted-foreground">TPS/TVQ incl.</p>
+                    <p className="text-xs text-muted-foreground">{Number(inv.tax) > 0 ? tr("Taxes incluses", "Taxes included") : tr("Sans taxes", "No taxes")}</p>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-3 justify-end">
                   <Button size="sm" variant="outline" className="gap-1" onClick={() => setPreviewInvoice(inv)}>
                     <Eye className="h-3 w-3" />
-                    Aperçu
+                    {tr("Aperçu", "Preview")}
                   </Button>
                   <Button
                     size="sm"
@@ -299,7 +299,7 @@ const ProInvoices = () => {
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-lg font-bold">{previewInvoice.invoice_number}</p>
-                  <Badge className={statusConfig[previewInvoice.status].color}>{statusConfig[previewInvoice.status].label}</Badge>
+                  <Badge className={statusConfig[previewInvoice.status].color}>{tr(statusConfig[previewInvoice.status].label, statusConfig[previewInvoice.status].labelEn)}</Badge>
                 </div>
               </div>
 
@@ -356,10 +356,15 @@ const ProInvoices = () => {
                     <span className="text-muted-foreground">Sous-total</span>
                     <span>{Number(previewInvoice.amount).toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">TPS/TVQ (15%)</span>
-                    <span>{Number(previewInvoice.tax).toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}</span>
-                  </div>
+                  {invoiceTaxLines(previewInvoice).map((line) => (
+                    <div key={line.label} className="flex justify-between gap-4 text-sm">
+                      <span className="text-muted-foreground">{line.label}</span>
+                      <span>{line.amount.toLocaleString("fr-CA", { style: "currency", currency: "CAD" })}</span>
+                    </div>
+                  ))}
+                  {invoiceTaxLines(previewInvoice).length === 0 && (
+                    <p className="text-xs text-muted-foreground max-w-64">{NO_TAX_NOTICE}</p>
+                  )}
                   <Separator />
                   <div className="flex justify-between font-bold text-lg">
                     <span>Total</span>
@@ -375,7 +380,7 @@ const ProInvoices = () => {
             </div>
 
             <div className="flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => setPreviewInvoice(null)}>Fermer</Button>
+              <Button variant="outline" onClick={() => setPreviewInvoice(null)}>{tr("Fermer", "Close")}</Button>
               <Button
                 onClick={() => handleDownload(previewInvoice)}
                 disabled={downloading === previewInvoice.id}

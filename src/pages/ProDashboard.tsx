@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useBilingual } from "@/i18n/useBilingual";
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
@@ -35,7 +36,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { fr, enUS } from 'date-fns/locale';
 import { canUseProfessionalPlatform, getProfessionalCompletionRoute } from '@/lib/auth-routing';
 
 interface DashboardStats {
@@ -98,7 +99,9 @@ const ActionBtn = ({
 );
 
 const ProDashboard = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language.startsWith('en') ? enUS : fr;
+  const tr = useBilingual();
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -176,7 +179,7 @@ const ProDashboard = () => {
         .single();
 
       if (profError) throw profError;
-      if (!prof) throw new Error('Profil professionnel indisponible');
+      if (!prof) throw new Error(tr("Profil professionnel indisponible", "Contractor profile unavailable"));
 
       if (prof.user_type !== 'professional') {
         navigate('/', { replace: true });
@@ -267,7 +270,7 @@ const ProDashboard = () => {
         (data || []).map((inv) => ({
           id: inv.id,
           project_id: inv.project_id,
-          project_title: inv.projects?.title || 'Projet sans titre',
+          project_title: inv.projects?.title || tr("Projet sans titre", "Untitled project"),
           client_name:
             inv.profiles?.company_name || inv.profiles?.full_name || 'Client',
           message: inv.message,
@@ -512,7 +515,7 @@ const ProDashboard = () => {
       <div className="min-h-screen flex flex-col">
         <Navigation />
         <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-1">
-          <div>Chargement...</div>
+          <div>{tr("Chargement...", "Loading...")}</div>
         </main>
         <Footer />
       </div>
@@ -524,7 +527,7 @@ const ProDashboard = () => {
       <div className="min-h-screen flex flex-col">
         <Navigation />
         <main className="container mx-auto px-4 pt-24 pb-12 flex-1">
-          <LoadError message="Impossible de charger votre tableau de bord professionnel. Vos données sont temporairement indisponibles."
+          <LoadError message={tr("Impossible de charger votre tableau de bord professionnel. Vos données sont temporairement indisponibles.", "Unable to load your contractor dashboard. Your data is temporarily unavailable.")}
             onRetry={loadPage} />
         </main>
         <Footer />
@@ -544,11 +547,11 @@ const ProDashboard = () => {
           }
           <div>
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-1">
-              {professionalType === 'trade_professional' ? 'Tableau de bord — Professionnel Métier' : 'Tableau de bord — Entrepreneur'}
+              {professionalType === 'trade_professional' ? tr("Tableau de bord — Professionnel Métier", "Dashboard — Trade professional") : tr("Tableau de bord — Entrepreneur", "Dashboard — Contractor")}
             </h1>
             <p className="text-xs sm:text-sm md:text-base text-muted-foreground">
               {professionalType === 'trade_professional'
-                ? 'Gérez vos missions, certifications, portfolio et réputation.'
+                ? tr("Gérez vos missions, certifications, portfolio et réputation.", "Manage your jobs, certifications, portfolio and reputation.")
                 : t('pro_dashboard.subtitle')}
             </p>
           </div>
@@ -618,10 +621,10 @@ const ProDashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-warning" />
-                Contrats à signer
+                {tr("Contrats à signer", "Contracts to sign")}
                 <Badge variant="destructive" className="ml-2">{pendingContractsList.length}</Badge>
               </CardTitle>
-              <CardDescription>Ces contrats nécessitent votre signature</CardDescription>
+              <CardDescription>{tr("Ces contrats nécessitent votre signature", "These contracts need your signature")}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -636,9 +639,9 @@ const ProDashboard = () => {
                         <h4 className="font-semibold mb-1">{contract.title}</h4>
                         <div className="text-sm text-muted-foreground space-y-1">
                           {contract.project_title && (
-                            <p>Projet: {contract.project_title}</p>
+                            <p>{tr('Projet :', 'Project:')} {contract.project_title}</p>
                           )}
-                          <p>Client: {contract.client_name}</p>
+                          <p>{tr('Client :', 'Client:')} {contract.client_name}</p>
                           <p className="font-medium text-foreground">
                             Montant: {contract.total_amount.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}
                           </p>
@@ -646,22 +649,22 @@ const ProDashboard = () => {
                       </div>
                       <div className="flex flex-col items-end gap-2">
                         <Badge variant="outline" className="bg-warning-light text-warning border-warning/50">
-                          À signer
+                          {tr("À signer", "To sign")}
                         </Badge>
                         {contract.client_signed_at && (
                           <span className="text-xs text-success flex items-center gap-1">
                             <CheckCircle2 className="h-3 w-3" />
-                            Signé par le client
+                            {tr("Signé par le client", "Signed by the client")}
                           </span>
                         )}
                       </div>
                     </div>
                     <div className="mt-3 flex justify-between items-center">
                       <span className="text-xs text-muted-foreground">
-                        Créé le {format(new Date(contract.created_at), 'dd MMM yyyy', { locale: fr })}
+                        {tr('Créé le', 'Created')} {format(new Date(contract.created_at), 'dd MMM yyyy', { locale: dateLocale })}
                       </span>
                       <Button size="sm" className="bg-warning hover:bg-warning/90 text-warning-foreground">
-                        Voir et signer
+                        {tr("Voir et signer", "View and sign")}
                       </Button>
                     </div>
                   </div>
@@ -676,7 +679,7 @@ const ProDashboard = () => {
           <Card className="border-success/30 bg-success-light/40">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-success">Total encaissé</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-success">{tr("Total encaissé", "Total received")}</p>
                 <DollarSign className="h-4 w-4 text-success" />
               </div>
               <p className="text-2xl font-bold">
@@ -685,32 +688,32 @@ const ProDashboard = () => {
               <p className="text-xs text-muted-foreground mt-1">
                 {revenue.paidThisMonth > 0
                   ? `${revenue.paidThisMonth.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })} ce mois-ci`
-                  : 'Aucun versement ce mois-ci'}
+                  : tr("Aucun versement ce mois-ci", "No payments this month")}
               </p>
             </CardContent>
           </Card>
           <Card className="border-warning/30 bg-warning-light/40">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-warning">En attente</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-warning">{tr("En attente", "Pending")}</p>
                 <Clock className="h-4 w-4 text-warning" />
               </div>
               <p className="text-2xl font-bold">
                 {revenue.pending.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}
               </p>
-              <p className="text-xs text-muted-foreground mt-1">Jalons à valider</p>
+              <p className="text-xs text-muted-foreground mt-1">{tr("Jalons à valider", "Milestones to approve")}</p>
             </CardContent>
           </Card>
           <Card className="border-primary/30 bg-primary/5">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-primary">Contrats actifs</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-primary">{tr("Contrats actifs", "Active contracts")}</p>
                 <TrendingUp className="h-4 w-4 text-primary" />
               </div>
               <p className="text-2xl font-bold">
                 {revenue.total.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}
               </p>
-              <p className="text-xs text-muted-foreground mt-1">Valeur contractuelle totale</p>
+              <p className="text-xs text-muted-foreground mt-1">{tr("Valeur contractuelle totale", "Total contract value")}</p>
             </CardContent>
           </Card>
         </div>
@@ -718,7 +721,7 @@ const ProDashboard = () => {
         {/* US-053 — Navigation tabs — context-aware by professional type */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
           <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${professionalType === 'entrepreneur' ? 4 : 4}, 1fr)` }}>
-            <TabsTrigger value="apercu" className="text-xs sm:text-sm">Aperçu</TabsTrigger>
+            <TabsTrigger value="apercu" className="text-xs sm:text-sm">{tr("Aperçu", "Overview")}</TabsTrigger>
             {professionalType === 'entrepreneur' ? (
               <>
                 <TabsTrigger value="invitations" className="relative text-xs sm:text-sm">
@@ -730,10 +733,10 @@ const ProDashboard = () => {
                   )}
                 </TabsTrigger>
                 <TabsTrigger value="reunions" className="text-xs sm:text-sm">
-                  <Video className="h-3 w-3 mr-1 hidden sm:inline" />Réunions
+                  <Video className="h-3 w-3 mr-1 hidden sm:inline" />{tr("Réunions", "Meetings")}
                 </TabsTrigger>
                 <TabsTrigger value="abonnement" className="text-xs sm:text-sm">
-                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />Abonnement
+                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />{t("pro_billing.tab")}
                 </TabsTrigger>
               </>
             ) : (
@@ -747,10 +750,10 @@ const ProDashboard = () => {
                   )}
                 </TabsTrigger>
                 <TabsTrigger value="profil-metier" className="text-xs sm:text-sm">
-                  <HardHat className="h-3 w-3 mr-1 hidden sm:inline" />Profil métier
+                  <HardHat className="h-3 w-3 mr-1 hidden sm:inline" />{tr("Profil métier", "Trade profile")}
                 </TabsTrigger>
                 <TabsTrigger value="abonnement" className="text-xs sm:text-sm">
-                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />Abonnement
+                  <CreditCard className="h-3 w-3 mr-1 hidden sm:inline" />{t("pro_billing.tab")}
                 </TabsTrigger>
               </>
             )}
@@ -763,16 +766,16 @@ const ProDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Bell className="h-5 w-5 text-primary" />
-                  Invitations de clients
+                  {tr("Invitations de clients", "Client invitations")}
                 </CardTitle>
                 <CardDescription>
-                  Des clients vous ont sollicité directement pour soumissionner sur leurs projets
+                  {tr("Des clients vous ont sollicité directement pour soumissionner sur leurs projets", "Clients invited you directly to quote on their projects")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {pendingInvitations.length === 0 ? (
                   <p className="text-center text-muted-foreground py-6 text-sm">
-                    Aucune invitation client en attente.
+                    {tr("Aucune invitation client en attente.", "No pending client invitations.")}
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -782,7 +785,7 @@ const ProDashboard = () => {
                           <div className="min-w-0 flex-1">
                             <h4 className="font-semibold truncate">{inv.project_title}</h4>
                             <p className="text-sm text-muted-foreground">
-                              Invité par : <span className="font-medium text-foreground">{inv.client_name}</span>
+                              {tr('Invité par :', 'Invited by:')} <span className="font-medium text-foreground">{inv.client_name}</span>
                             </p>
                             {inv.message && (
                               <p className="text-sm text-muted-foreground italic mt-2 line-clamp-2">
@@ -790,11 +793,11 @@ const ProDashboard = () => {
                               </p>
                             )}
                             <p className="text-xs text-muted-foreground mt-2">
-                              {format(new Date(inv.created_at), 'dd MMM yyyy', { locale: fr })}
+                              {format(new Date(inv.created_at), 'dd MMM yyyy', { locale: dateLocale })}
                             </p>
                           </div>
                           <Badge variant="outline" className="text-blue-600 border-blue-300 shrink-0">
-                            Nouvelle
+                            {tr("Nouvelle", "New")}
                           </Badge>
                         </div>
                         <div className="flex flex-wrap gap-2 mt-3 justify-end">
@@ -804,7 +807,7 @@ const ProDashboard = () => {
                             onClick={() => navigate(`/project/${inv.project_id}`)}
                           >
                             <Eye className="h-3.5 w-3.5 mr-1.5" />
-                            Voir le projet
+                            {tr("Voir le projet", "View project")}
                           </Button>
                           <Button
                             variant="outline"
@@ -812,14 +815,14 @@ const ProDashboard = () => {
                             disabled={respondingInvitation === inv.id}
                             onClick={() => respondToInvitation(inv.id, 'declined')}
                           >
-                            Décliner
+                            {tr("Décliner", "Decline")}
                           </Button>
                           <Button
                             size="sm"
                             disabled={respondingInvitation === inv.id}
                             onClick={() => respondToInvitation(inv.id, 'accepted', inv.project_id)}
                           >
-                            Accepter et soumissionner
+                            {tr("Accepter et soumissionner", "Accept and quote")}
                           </Button>
                         </div>
                       </div>
@@ -834,13 +837,13 @@ const ProDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5 text-amber-600" />
-                  Contrats à signer
+                  {tr("Contrats à signer", "Contracts to sign")}
                 </CardTitle>
-                <CardDescription>Propositions acceptées en attente de votre signature</CardDescription>
+                <CardDescription>{tr("Propositions acceptées en attente de votre signature", "Accepted quotes awaiting your signature")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {pendingContractsList.length === 0 ? (
-                  <p className="text-center text-muted-foreground py-6 text-sm">Aucun contrat en attente.</p>
+                  <p className="text-center text-muted-foreground py-6 text-sm">{tr("Aucun contrat en attente.", "No pending contracts.")}</p>
                 ) : (
                   <div className="space-y-3">
                     {pendingContractsList.map(contract => (
@@ -848,14 +851,14 @@ const ProDashboard = () => {
                         <div className="flex items-start justify-between">
                           <div>
                             <h4 className="font-semibold">{contract.title}</h4>
-                            <p className="text-sm text-muted-foreground">Client : {contract.client_name}</p>
+                            <p className="text-sm text-muted-foreground">{tr('Client :', 'Client:')} {contract.client_name}</p>
                             <p className="text-sm font-medium mt-1">{contract.total_amount.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' })}</p>
                           </div>
-                          <Badge variant="outline" className="text-amber-600 border-amber-300">À signer</Badge>
+                          <Badge variant="outline" className="text-amber-600 border-amber-300">{tr("À signer", "To sign")}</Badge>
                         </div>
                         <div className="flex justify-between items-center mt-3">
-                          <span className="text-xs text-muted-foreground">{format(new Date(contract.created_at), 'dd MMM yyyy', { locale: fr })}</span>
-                          <Button size="sm">Voir et signer</Button>
+                          <span className="text-xs text-muted-foreground">{format(new Date(contract.created_at), 'dd MMM yyyy', { locale: dateLocale })}</span>
+                          <Button size="sm">{tr("Voir et signer", "View and sign")}</Button>
                         </div>
                       </div>
                     ))}
@@ -871,18 +874,18 @@ const ProDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Video className="h-5 w-5 text-blue-600" />
-                  Réunions Zoom planifiées
+                  {tr("Réunions Zoom planifiées", "Scheduled Zoom meetings")}
                 </CardTitle>
-                <CardDescription>Vos prochaines réunions avec les clients</CardDescription>
+                <CardDescription>{tr("Vos prochaines réunions avec les clients", "Your upcoming meetings with clients")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {upcomingMeetings.length === 0 ? (
                   <div className="text-center py-8 space-y-4">
                     <Calendar className="h-12 w-12 text-muted-foreground mx-auto" />
-                    <p className="text-muted-foreground">Aucune réunion planifiée pour le moment.</p>
+                    <p className="text-muted-foreground">{tr("Aucune réunion planifiée pour le moment.", "No meetings scheduled yet.")}</p>
                     <Button onClick={() => navigate('/pro/meetings')} className="gap-2">
                       <Video className="h-4 w-4" />
-                      Planifier une réunion
+                      {tr("Planifier une réunion", "Schedule a meeting")}
                     </Button>
                   </div>
                 ) : (
@@ -892,7 +895,7 @@ const ProDashboard = () => {
                         <div className="min-w-0">
                           <p className="font-semibold truncate">{m.client_name}</p>
                           <p className="text-sm text-muted-foreground truncate">
-                            {m.project_name || 'Réunion'} · {format(new Date(m.scheduled_at), "d MMM yyyy 'à' HH:mm", { locale: fr })}
+                            {m.project_name || tr("Réunion", "Meeting")} · {format(new Date(m.scheduled_at), i18n.language.startsWith('en') ? "MMM d, yyyy 'at' HH:mm" : "d MMM yyyy 'à' HH:mm", { locale: dateLocale })}
                           </p>
                         </div>
                         {m.meeting_url ? (
@@ -907,7 +910,7 @@ const ProDashboard = () => {
                     ))}
                     <Button onClick={() => navigate('/pro/meetings')} className="w-full gap-2">
                       <Video className="h-4 w-4" />
-                      Gérer mes réunions
+                      {tr("Gérer mes réunions", "Manage my meetings")}
                     </Button>
                   </div>
                 )}
@@ -921,18 +924,18 @@ const ProDashboard = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Wrench className="h-5 w-5 text-amber-600" />
-                  Mes missions en cours
+                  {tr("Mes missions en cours", "My jobs in progress")}
                 </CardTitle>
-                <CardDescription>Projets sur lesquels vous êtes assigné</CardDescription>
+                <CardDescription>{tr("Projets sur lesquels vous êtes assigné", "Projects you are assigned to")}</CardDescription>
               </CardHeader>
               <CardContent>
                 {assignedProjects.length === 0 ? (
                   <div className="text-center py-8 space-y-4">
                     <Search className="h-12 w-12 text-muted-foreground mx-auto" />
-                    <p className="text-muted-foreground">Aucune mission en cours.</p>
+                    <p className="text-muted-foreground">{tr("Aucune mission en cours.", "No jobs in progress.")}</p>
                     <Button onClick={() => navigate('/projects')} variant="outline" className="gap-2">
                       <Search className="h-4 w-4" />
-                      Parcourir les projets disponibles
+                      {tr("Voir les demandes reçues", "See received requests")}
                     </Button>
                   </div>
                 ) : (
@@ -951,7 +954,7 @@ const ProDashboard = () => {
                         </div>
                         <div className="space-y-1">
                           <div className="flex justify-between text-xs text-muted-foreground">
-                            <span>Progression</span>
+                            <span>{tr("Progression", "Progress")}</span>
                             <span>{project.progress_percentage}%</span>
                           </div>
                           <Progress value={project.progress_percentage} className="h-1.5" />
@@ -960,7 +963,7 @@ const ProDashboard = () => {
                     ))}
                     <Button onClick={() => navigate('/pro/my-projects')} className="w-full gap-2">
                       <Hammer className="h-4 w-4" />
-                      Voir toutes mes missions
+                      {tr("Voir toutes mes missions", "See all my jobs")}
                     </Button>
                   </div>
                 )}
@@ -975,8 +978,8 @@ const ProDashboard = () => {
                 <CardContent className="p-4 flex items-center gap-3">
                   <HardHat className="h-8 w-8 text-amber-600 flex-shrink-0" />
                   <div>
-                    <p className="font-semibold">Profil métier</p>
-                    <p className="text-xs text-muted-foreground">Spécialité, licences RBQ, certifications CCQ</p>
+                    <p className="font-semibold">{tr("Profil métier", "Trade profile")}</p>
+                    <p className="text-xs text-muted-foreground">{tr("Spécialité, licences RBQ, certifications CCQ", "Specialty, RBQ licences, CCQ certifications")}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -984,8 +987,8 @@ const ProDashboard = () => {
                 <CardContent className="p-4 flex items-center gap-3">
                   <Briefcase className="h-8 w-8 text-primary flex-shrink-0" />
                   <div>
-                    <p className="font-semibold">Portfolio</p>
-                    <p className="text-xs text-muted-foreground">Photos avant/après, réalisations</p>
+                    <p className="font-semibold">{tr("Portfolio", "Portfolio")}</p>
+                    <p className="text-xs text-muted-foreground">{tr("Photos avant/après, réalisations", "Before/after photos, past work")}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -993,8 +996,8 @@ const ProDashboard = () => {
                 <CardContent className="p-4 flex items-center gap-3">
                   <Star className="h-8 w-8 text-warning flex-shrink-0" />
                   <div>
-                    <p className="font-semibold">Mes avis</p>
-                    <p className="text-xs text-muted-foreground">Témoignages clients vérifiés</p>
+                    <p className="font-semibold">{tr("Mes avis", "My reviews")}</p>
+                    <p className="text-xs text-muted-foreground">{tr("Témoignages clients vérifiés", "Verified client reviews")}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -1002,38 +1005,33 @@ const ProDashboard = () => {
                 <CardContent className="p-4 flex items-center gap-3">
                   <Award className="h-8 w-8 text-green-600 flex-shrink-0" />
                   <div>
-                    <p className="font-semibold">Grille de tarifs</p>
-                    <p className="text-xs text-muted-foreground">Tarifs horaires et forfaits</p>
+                    <p className="font-semibold">{tr("Grille de tarifs", "Rate card")}</p>
+                    <p className="text-xs text-muted-foreground">{tr("Tarifs horaires et forfaits", "Hourly and flat rates")}</p>
                   </div>
                 </CardContent>
               </Card>
             </div>
           </TabsContent>
 
-          {/* Tab: Abonnement (both types) */}
+          {/* Tab: Facturation BâtirNet (both types) */}
           <TabsContent value="abonnement" className="mt-4">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CreditCard className="h-5 w-5 text-primary" />
-                  Mon abonnement
+                  {t("pro_billing.title")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex items-center justify-between p-4 bg-success-light/30 border border-success/30 rounded-lg mb-4">
-                  <div>
-                    <p className="font-semibold flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-success" />
-                      Plan Gratuit — accès complet
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Toutes les fonctionnalités essentielles sont activées pendant la phase de lancement.
-                    </p>
-                  </div>
-                  <Badge variant="default" className="bg-success">Actif</Badge>
+                <div className="p-4 bg-success-light/30 border border-success/30 rounded-lg mb-4">
+                  <p className="font-semibold flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-success" />
+                    {t("pro_billing.summary_title")}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">{t("pro_billing.summary")}</p>
                 </div>
                 <Button variant="outline" className="w-full" onClick={() => navigate('/pro/subscription')}>
-                  Détails de l'abonnement
+                  {t("pro_billing.open")}
                 </Button>
               </CardContent>
             </Card>
@@ -1051,38 +1049,38 @@ const ProDashboard = () => {
               /* ── Entrepreneur quick actions (Epics 10-18) ── */
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
                 <ActionBtn icon={Hammer} label={t('pro_dashboard.quick_actions.my_projects')} onClick={() => navigate('/pro/my-projects')} badge={assignedProjects.length || undefined} primary />
-                <ActionBtn icon={User} label="Mon profil public" onClick={() => navigate(`/professional/${userId}`)} primary />
-                <ActionBtn icon={Award} label="Licences et vérification" onClick={() => navigate('/pro/profile?tab=licences')} />
+                <ActionBtn icon={User} label={tr("Mon profil public", "My public profile")} onClick={() => navigate(`/professional/${userId}`)} primary />
+                <ActionBtn icon={Award} label={tr("Licences et vérification", "Licences and verification")} onClick={() => navigate('/pro/profile?tab=licences')} />
                 <ActionBtn icon={FileText} label={t('pro_dashboard.quick_actions.my_contracts')} onClick={() => navigate('/contracts')} />
-                <ActionBtn icon={Briefcase} label="Mon portfolio" onClick={() => navigate('/pro/portfolio')} />
-                <ActionBtn icon={DollarSign} label="Mes paiements" onClick={() => navigate('/pro/payments')} iconColor="text-green-600" />
-                <ActionBtn icon={CreditCard} label="Compte bancaire" onClick={() => navigate('/pro/bank-account')} />
-                <ActionBtn icon={Video} label="Réunions Zoom" onClick={() => navigate('/pro/meetings')} iconColor="text-blue-600" />
-                <ActionBtn icon={Calendar} label="Disponibilités" onClick={() => navigate('/pro/calendar')} />
-                <ActionBtn icon={Star} label="Mes avis" onClick={() => navigate('/pro/reviews')} iconColor="text-amber-500" />
-                <ActionBtn icon={Users} label="Sous-traitants" onClick={() => navigate('/pro/subcontractors')} />
+                <ActionBtn icon={Briefcase} label={tr("Mon portfolio", "My portfolio")} onClick={() => navigate('/pro/portfolio')} />
+                <ActionBtn icon={DollarSign} label={tr("Mes paiements", "My payments")} onClick={() => navigate('/pro/payments')} iconColor="text-green-600" />
+                <ActionBtn icon={CreditCard} label={tr("Compte bancaire", "Bank account")} onClick={() => navigate('/pro/bank-account')} />
+                <ActionBtn icon={Video} label={tr("Réunions Zoom", "Zoom meetings")} onClick={() => navigate('/pro/meetings')} iconColor="text-blue-600" />
+                <ActionBtn icon={Calendar} label={tr("Disponibilités", "Availability")} onClick={() => navigate('/pro/calendar')} />
+                <ActionBtn icon={Star} label={tr("Mes avis", "My reviews")} onClick={() => navigate('/pro/reviews')} iconColor="text-amber-500" />
+                <ActionBtn icon={Users} label={tr("Sous-traitants", "Subcontractors")} onClick={() => navigate('/pro/subcontractors')} />
               </div>
             ) : (
               /* ── Professionnel Métier quick actions (Epics 30-32) ── */
               <div className="space-y-2 sm:space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-                  <ActionBtn icon={HardHat} label="Mon profil métier" onClick={() => navigate('/pro/profile')} primary iconColor="text-amber-600" />
-                  <ActionBtn icon={User} label="Mon profil public" onClick={() => navigate(`/professional/${userId}`)} primary />
-                  <ActionBtn icon={Search} label="Trouver un projet" onClick={() => navigate('/projects')} span />
+                  <ActionBtn icon={HardHat} label={tr("Mon profil métier", "My trade profile")} onClick={() => navigate('/pro/profile')} primary iconColor="text-amber-600" />
+                  <ActionBtn icon={User} label={tr("Mon profil public", "My public profile")} onClick={() => navigate(`/professional/${userId}`)} primary />
+                  <ActionBtn icon={Search} label={tr("Demandes reçues", "Received requests")} onClick={() => navigate('/projects')} span />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-                  <ActionBtn icon={MessageSquare} label="Messagerie" onClick={() => navigate('/messages')} badge={stats.unreadMessages || undefined} />
-                  <ActionBtn icon={FileText} label="Mes contrats" onClick={() => navigate('/contracts')} />
-                  <ActionBtn icon={Briefcase} label="Mon portfolio" onClick={() => navigate('/pro/portfolio')} span />
+                  <ActionBtn icon={MessageSquare} label={tr("Messagerie", "Messages")} onClick={() => navigate('/messages')} badge={stats.unreadMessages || undefined} />
+                  <ActionBtn icon={FileText} label={tr("Mes contrats", "My contracts")} onClick={() => navigate('/contracts')} />
+                  <ActionBtn icon={Briefcase} label={tr("Mon portfolio", "My portfolio")} onClick={() => navigate('/pro/portfolio')} span />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-                  <ActionBtn icon={Star} label="Mes évaluations" onClick={() => navigate('/pro/reviews')} iconColor="text-amber-500" />
-                  <ActionBtn icon={Award} label="Grille de tarifs" onClick={() => navigate('/pro/profile?tab=tarifs')} iconColor="text-green-600" />
+                  <ActionBtn icon={Star} label={tr("Mes évaluations", "My ratings")} onClick={() => navigate('/pro/reviews')} iconColor="text-amber-500" />
+                  <ActionBtn icon={Award} label={tr("Grille de tarifs", "Rate card")} onClick={() => navigate('/pro/profile?tab=tarifs')} iconColor="text-green-600" />
                   <ActionBtn icon={Hammer} label={t('pro_dashboard.quick_actions.my_projects')} onClick={() => navigate('/pro/my-projects')} badge={assignedProjects.length || undefined} />
-                  <ActionBtn icon={Calendar} label="Disponibilités" onClick={() => navigate('/pro/calendar')} />
+                  <ActionBtn icon={Calendar} label={tr("Disponibilités", "Availability")} onClick={() => navigate('/pro/calendar')} />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-                  <ActionBtn icon={Video} label="Réunions Zoom" onClick={() => navigate('/pro/meetings')} iconColor="text-blue-600" />
+                  <ActionBtn icon={Video} label={tr("Réunions Zoom", "Zoom meetings")} onClick={() => navigate('/pro/meetings')} iconColor="text-blue-600" />
                 </div>
               </div>
             )}
@@ -1129,19 +1127,19 @@ const ProDashboard = () => {
                 <Separator />
 
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold">Statistiques clés</h4>
+                  <h4 className="text-sm font-semibold">{tr("Statistiques clés", "Key statistics")}</h4>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="border rounded-lg p-3">
                       <p className="text-2xl font-bold">{stats.proposalsSent}</p>
-                      <p className="text-xs text-muted-foreground">Propositions envoyées</p>
+                      <p className="text-xs text-muted-foreground">{tr("Propositions envoyées", "Quotes sent")}</p>
                     </div>
                     <div className="border rounded-lg p-3">
                       <p className="text-2xl font-bold">{stats.proposalsAccepted}</p>
-                      <p className="text-xs text-muted-foreground">Contrats signés</p>
+                      <p className="text-xs text-muted-foreground">{tr("Contrats signés", "Signed contracts")}</p>
                     </div>
                     <div className="border rounded-lg p-3">
                       <p className="text-2xl font-bold">{stats.totalReviews}</p>
-                      <p className="text-xs text-muted-foreground">Évaluations</p>
+                      <p className="text-xs text-muted-foreground">{tr("Évaluations", "Ratings")}</p>
                     </div>
                     <div className="border rounded-lg p-3">
                       <p className="text-2xl font-bold">{stats.averageRating.toFixed(1)}</p>
