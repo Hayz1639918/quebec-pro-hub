@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import Navigation from "@/components/Navigation";
+import FrenchOnlyNotice from "@/components/FrenchOnlyNotice";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -15,6 +16,7 @@ const PrivacyPolicy = () => {
       <Navigation />
 
       <main className="container mx-auto px-4 py-12 max-w-4xl">
+        <FrenchOnlyNotice />
         <div className="text-center mb-12">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
             <Shield className="w-8 h-8 text-primary" />

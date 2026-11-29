@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useBilingual } from "@/i18n/useBilingual";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ const normalizeMetadata = (value: unknown): Notification['metadata'] => {
 
 const Notifications = () => {
   const { t, i18n } = useTranslation();
+  const tr = useBilingual();
   const navigate = useNavigate();
   const [userId, setUserId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -387,7 +389,7 @@ const Notifications = () => {
               </TabsTrigger>
               <TabsTrigger value="preferences" className="flex items-center gap-2">
                 <Settings2 className="h-4 w-4" />
-                Préférences
+                {tr("Préférences", "Preferences")}
               </TabsTrigger>
             </TabsList>
 
@@ -463,7 +465,7 @@ const Notifications = () => {
             <TabsContent value="preferences">
               <Card>
                 <CardHeader>
-                  <CardTitle>Préférences de notifications</CardTitle>
+                  <CardTitle>{tr("Préférences de notifications", "Notification preferences")}</CardTitle>
                   <CardDescription>
                     Choisissez les événements pour lesquels vous souhaitez être notifié et par quel canal.
                   </CardDescription>
@@ -535,11 +537,11 @@ const Notifications = () => {
                   <div className="flex items-center justify-between pt-2">
                     {prefsSaved && (
                       <p className="text-sm text-green-600 flex items-center gap-1">
-                        <CheckCircle className="h-4 w-4" /> Préférences sauvegardées
+                        <CheckCircle className="h-4 w-4" /> {tr("Préférences sauvegardées", "Preferences saved")}
                       </p>
                     )}
                     <Button onClick={savePrefs} disabled={savingPrefs} className="ml-auto">
-                      {savingPrefs ? "Sauvegarde..." : "Sauvegarder les préférences"}
+                      {savingPrefs ? tr("Sauvegarde...", "Saving...") : tr("Sauvegarder les préférences", "Save preferences")}
                     </Button>
                   </div>
                 </CardContent>

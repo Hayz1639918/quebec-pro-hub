@@ -910,7 +910,7 @@ const ProjectDetails = () => {
               <Tabs defaultValue="soumissions">
                 <TabsList className="grid w-full grid-cols-4">
                   <TabsTrigger value="soumissions" className="relative">
-                    Soumissions
+                    {tr("Soumissions", "Quotes")}
                     {allProposals.length > 0 && (
                       <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs w-4 h-4 font-bold">
                         {allProposals.length}
@@ -918,13 +918,13 @@ const ProjectDetails = () => {
                     )}
                   </TabsTrigger>
                   <TabsTrigger value="contrat">
-                    Contrat
+                    {tr("Contrat", "Contract")}
                     {projectContract && !projectContract.client_signed_at && (
                       <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-orange-500 text-white text-xs w-2 h-2" />
                     )}
                   </TabsTrigger>
                   <TabsTrigger value="rapports" className="relative">
-                    Rapports
+                    {tr("Rapports", "Reports")}
                     {projectReports.filter(r => !r.is_read_by_client).length > 0 && (
                       <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-destructive text-destructive-foreground text-xs w-4 h-4 font-bold">
                         {projectReports.filter(r => !r.is_read_by_client).length}
@@ -932,7 +932,7 @@ const ProjectDetails = () => {
                     )}
                   </TabsTrigger>
                   <TabsTrigger value="fichiers">
-                    Fichiers joints
+                    {tr("Fichiers joints", "Attachments")}
                     {projectImages.length > 0 && (
                       <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-xs w-4 h-4 font-bold">
                         {projectImages.length}
